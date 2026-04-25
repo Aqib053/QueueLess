@@ -1,0 +1,41 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="120" y1="120" x2="904" y2="904" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#000000"/>
+      <stop offset="1" stop-color="#111111"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="236" y1="236" x2="788" y2="788" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EDEDED"/>
+    </linearGradient>
+    <filter id="softGlow" x="140" y="140" width="744" height="744" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="20" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <rect x="120" y="120" width="784" height="784" rx="196" fill="url(#bg)"/>
+  <rect x="120" y="120" width="784" height="784" rx="196" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="8"/>
+
+  <g filter="url(#softGlow)">
+    <path
+      d="M512 292C390.497 292 292 390.497 292 512C292 633.503 390.497 732 512 732C587.801 732 654.65 693.703 694.22 635.31"
+      stroke="url(#accent)"
+      stroke-width="74"
+      stroke-linecap="round"
+    />
+    <path
+      d="M640 512H780"
+      stroke="url(#accent)"
+      stroke-width="74"
+      stroke-linecap="round"
+    />
+    <path
+      d="M724 454L780 512L724 570"
+      stroke="url(#accent)"
+      stroke-width="74"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </g>
+</svg>

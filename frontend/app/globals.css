@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #faf7f2;
+  --foreground: #1c1917;
+  --card: #ffffff;
+  --accent: #c2410c;
+  --accent-muted: #ea580c;
+  --muted: #78716c;
+  --border: #e7e5e4;
+  --success: #15803d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0c0a09;
+    --foreground: #fafaf9;
+    --card: #1c1917;
+    --accent: #fb923c;
+    --accent-muted: #fdba74;
+    --muted: #a8a29e;
+    --border: #292524;
+    --success: #4ade80;
+  }
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+}
+
+/* Guest flow: align with staff dark shell for brand consistency. */
+.guest-shell {
+  color-scheme: dark;
+  --background: #09090b;
+  --foreground: #fafaf9;
+  --card: rgba(24, 24, 27, 0.78);
+  --accent: #06b6d4;
+  --accent-muted: #22d3ee;
+  --muted: #a1a1aa;
+  --border: #27272a;
+  --success: #34d399;
+  background:
+    radial-gradient(ellipse 100% 60% at 50% -30%, rgba(34, 211, 238, 0.12), transparent),
+    radial-gradient(ellipse 80% 45% at 85% 20%, rgba(59, 130, 246, 0.14), transparent),
+    #09090b;
+}
+
+/* Staff app: fixed dark shell so OS light mode does not wash out the UI */
+.host-shell {
+  color-scheme: dark;
+  background:
+    radial-gradient(ellipse 100% 60% at 50% -30%, rgba(34, 211, 238, 0.12), transparent),
+    radial-gradient(ellipse 80% 45% at 85% 20%, rgba(59, 130, 246, 0.14), transparent),
+    #09090b;
+}
+
+@keyframes onelinerGlow {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: translateY(0);
+    text-shadow: 0 0 0 rgba(255, 255, 255, 0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-1px);
+    text-shadow: 0 0 16px rgba(255, 255, 255, 0.2);
+  }
+}
+
+@keyframes cornerPan {
+  0%,
+  100% {
+    transform: translateX(0);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateX(5.5rem);
+    opacity: 1;
+  }
+}
+
+@layer utilities {
+  .animate-oneliner {
+    animation: onelinerGlow 2.6s ease-in-out infinite;
+  }
+
+  .animate-corner-pan {
+    animation: cornerPan 3.4s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-oneliner {
+      animation: none;
+    }
+    .animate-corner-pan {
+      animation: none;
+    }
+  }
+
+  .card-surface {
+    @apply rounded-2xl border shadow-sm;
+    background: var(--card);
+    border-color: var(--border);
+  }
+}
