@@ -1,0 +1,42 @@
+<svg width="1584" height="396" viewBox="0 0 1584 396" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1584" y2="396" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#030303"/>
+      <stop offset="1" stop-color="#0A0A0A"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1230 140) rotate(128) scale(520 260)">
+      <stop stop-color="#FFFFFF" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1420 300) rotate(178) scale(460 240)">
+      <stop stop-color="#38BDF8" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="line" x1="470" y1="0" x2="470" y2="396" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7DD3FC" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#7DD3FC" stop-opacity="0.02"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1584" height="396" fill="url(#bg)"/>
+  <rect width="1584" height="396" fill="url(#glow1)"/>
+  <rect width="1584" height="396" fill="url(#glow2)"/>
+
+  <!-- Keep left side clean for profile avatar overlap -->
+  <rect x="0" y="0" width="430" height="396" fill="#000000" fill-opacity="0.55"/>
+
+  <!-- Abstract queue lines -->
+  <g stroke="url(#line)" stroke-width="2">
+    <path d="M520 104H1020C1068 104 1106 142 1106 190V190" stroke-linecap="round"/>
+    <path d="M520 170H948C990 170 1023 203 1023 246V246" stroke-linecap="round"/>
+    <path d="M520 236H875C912 236 940 264 940 301V301" stroke-linecap="round"/>
+    <path d="M520 302H805C838 302 862 326 862 359V359" stroke-linecap="round"/>
+  </g>
+
+  <text x="900" y="170" fill="white" font-size="66" font-family="Georgia, 'Times New Roman', serif" font-weight="700">
+    QueueLess
+  </text>
+  <text x="900" y="218" fill="#D4D4D8" font-size="29" font-family="'DM Sans', Arial, sans-serif" font-weight="500">
+    QR Waitlist for Faster Guest Flow
+  </text>
+</svg>
