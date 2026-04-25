@@ -133,4 +133,9 @@ Rate limits (slowapi): join and walk-in endpoints are limited per IP (see code).
 - **Backend**: Railway, Render, or similar — set `DATABASE_URL`, `CORS_ORIGINS` (your Vercel domain), and WhatsApp vars if you send messages.
 - **Database**: Neon or Supabase PostgreSQL.
 
+## Live URLs
+
+- **Frontend**: [https://frontend-nu-virid-79.vercel.app](https://frontend-nu-virid-79.vercel.app)
+- **Backend API**: [https://queueless-qr-based-digital-waitlist-for.onrender.com](https://queueless-qr-based-digital-waitlist-for.onrender.com)
+
 Further diagrams and flow details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
