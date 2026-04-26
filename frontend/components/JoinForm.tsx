@@ -189,8 +189,10 @@ export function JoinForm({ restaurantId }: { restaurantId: string }) {
             autoComplete="tel"
             placeholder="+91XXXXXXXXXX"
           />
-          <span className="text-sm text-zinc-400">
-            Used only for table-ready updates from this restaurant.
+          <span className="text-sm leading-relaxed text-zinc-400">
+            If the restaurant has messaging enabled, we&apos;ll WhatsApp you when
+            your table is ready — including when your phone is locked (you still
+            need signal). No spam beyond this visit.
           </span>
         </label>
         <label className="flex flex-col gap-1.5 text-base">

@@ -1,10 +1,15 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { cancelVisit, getVisitStatus } from "@/services/api";
 
 export function StatusClient({ visitId }: { visitId: string }) {
   const qc = useQueryClient();
+  const prevTableReadyRef = useRef(false);
+  const [notifyPermission, setNotifyPermission] = useState<
+    NotificationPermission | "unsupported" | null
+  >(null);
 
   const q = useQuery({
     queryKey: ["status", visitId],
@@ -14,6 +19,49 @@ export function StatusClient({ visitId }: { visitId: string }) {
       return s === "waiting" ? 4_000 : false;
     },
   });
+
+  useEffect(() => {
+    prevTableReadyRef.current = false;
+  }, [visitId]);
+
+  useEffect(() => {
+    if (typeof Notification === "undefined") {
+      setNotifyPermission("unsupported");
+    } else {
+      setNotifyPermission(Notification.permission);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!q.data) return;
+    const { visit, table_ready_expires_at } = q.data;
+    const waiting = visit.status === "waiting";
+    const readyNow = Boolean(waiting && table_ready_expires_at);
+
+    if (readyNow && !prevTableReadyRef.current) {
+      if (
+        typeof Notification !== "undefined" &&
+        Notification.permission === "granted"
+      ) {
+        try {
+          new Notification("QueueLess — your table is ready", {
+            body: "Head back to the host stand — your table is waiting.",
+            tag: `queueless-ready-${visitId}`,
+          });
+        } catch {
+          /* ignore */
+        }
+      }
+      if (typeof navigator !== "undefined" && navigator.vibrate) {
+        try {
+          navigator.vibrate([180, 80, 180]);
+        } catch {
+          /* ignore */
+        }
+      }
+    }
+    prevTableReadyRef.current = readyNow;
+  }, [q.data, visitId]);
 
   const cancelM = useMutation({
     mutationFn: () => cancelVisit(visitId),
@@ -88,6 +136,48 @@ export function StatusClient({ visitId }: { visitId: string }) {
             This page auto-refreshes while you wait.
           </p>
         )}
+
+        {waiting &&
+        !readyNow &&
+        notifyPermission !== null &&
+        notifyPermission !== "unsupported" ? (
+          <div className="mt-4 rounded-lg border border-zinc-700 bg-zinc-950/60 px-3 py-3">
+            {notifyPermission === "granted" ? (
+              <p className="text-sm text-zinc-300">
+                You&apos;ll get a{" "}
+                <strong className="text-zinc-200">browser alert</strong> when your
+                table is ready (keep this tab open or in the background). For a
+                message on your lock screen, add WhatsApp on the join form next
+                time — works best when the restaurant has messaging turned on.
+              </p>
+            ) : notifyPermission === "denied" ? (
+              <p className="text-sm text-zinc-400">
+                Notifications are blocked for this site. Turn them on in your
+                browser settings if you want an alert here, or rely on WhatsApp
+                if you shared your number.
+              </p>
+            ) : (
+              <>
+                <p className="text-sm text-zinc-300">
+                  Get an alert when your table is ready (even if you switch apps
+                  — not if the browser is fully closed).
+                </p>
+                <button
+                  type="button"
+                  className="mt-2 rounded-lg bg-cyan-700 px-3 py-2 text-sm font-medium text-white hover:bg-cyan-600"
+                  onClick={() => {
+                    if (typeof Notification === "undefined") return;
+                    Notification.requestPermission().then((p) =>
+                      setNotifyPermission(p)
+                    );
+                  }}
+                >
+                  Allow table-ready alerts
+                </button>
+              </>
+            )}
+          </div>
+        ) : null}
 
         {waiting ? (
           <>
