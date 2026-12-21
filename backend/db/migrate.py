@@ -4,6 +4,7 @@ import logging
 
 from sqlalchemy import inspect, text
 
+import models  # noqa: F401  (registers tables on Base.metadata)
 from db.base import Base
 from db.session import engine
 
