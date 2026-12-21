@@ -102,6 +102,15 @@ export type Restaurant = {
   location: string | null;
   avg_table_time: number;
   table_count: number;
+  seats_per_table: number;
+};
+
+export type DiningTable = {
+  id: string;
+  number: number;
+  seats: number;
+  status: "free" | "occupied";
+  visit_id: string | null;
 };
 
 export type Visit = {
@@ -161,6 +170,7 @@ export function createRestaurant(body: {
   location?: string;
   avg_table_time: number;
   table_count: number;
+  seats_per_table: number;
 }) {
   return apiFetch<Restaurant>("/api/restaurants", {
     method: "POST",
@@ -198,6 +208,17 @@ export function cancelVisit(visitId: string) {
 
 export function getQueue(restaurantId: string) {
   return apiFetch<QueueEntry[]>(`/api/queue/${restaurantId}`);
+}
+
+export function getTables(restaurantId: string) {
+  return apiFetch<DiningTable[]>(`/api/tables/${restaurantId}`);
+}
+
+export function setTableStatus(tableId: string, status: "free" | "occupied") {
+  return apiFetch<DiningTable>(`/api/tables/${tableId}/status`, {
+    method: "POST",
+    body: JSON.stringify({ status }),
+  });
 }
 
 export function getHostMetrics(restaurantId: string) {

@@ -14,6 +14,7 @@ logger = logging.getLogger(__name__)
 _ADDED_COLUMNS = [
     ("visits", "telegram_chat_id", "BIGINT"),
     ("restaurants", "owner_id", "VARCHAR(255)"),
+    ("restaurants", "seats_per_table", "INTEGER NOT NULL DEFAULT 4"),
 ]
 
 
