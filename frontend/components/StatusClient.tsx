@@ -21,7 +21,7 @@ function ReadyBanner({ expiresAt }: { expiresAt: string }) {
       <p className="mt-1 text-base text-emerald-100/90">
         Head to the host stand — we&apos;re holding it for
       </p>
-      <p className="font-display text-4xl font-semibold tabular-nums text-white">
+      <p className="text-4xl font-semibold tabular-nums text-white">
         {mm}:{ss}
       </p>
     </div>
@@ -144,22 +144,55 @@ export function StatusClient({ visitId }: { visitId: string }) {
   return (
     <div className="space-y-4">
       <div className="card-surface bg-zinc-900/80 p-6 text-zinc-100 shadow-lg shadow-black/25">
-        <p className="text-base text-zinc-300">Party</p>
-        <p className="text-xl font-medium text-zinc-100">
-          {visit.name} · {visit.party_size}{" "}
-          {visit.party_size === 1 ? "guest" : "guests"}
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-sm text-zinc-500">
+              {q.data.restaurant_name ?? "Waitlist"}
+            </p>
+            <p className="truncate text-xl font-semibold text-white">
+              {visit.name}
+            </p>
+            <p className="text-sm text-zinc-400">
+              Party of {visit.party_size}
+            </p>
+          </div>
+          <span
+            className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium capitalize ${
+              readyNow
+                ? "border-emerald-700/60 bg-emerald-950/50 text-emerald-300"
+                : waiting
+                  ? "border-cyan-800/60 bg-cyan-950/40 text-cyan-300"
+                  : "border-zinc-700 bg-zinc-900 text-zinc-300"
+            }`}
+          >
+            {prettyStatus}
+          </span>
+        </div>
+
+        {waiting ? (
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 px-4 py-4 text-center">
+              <p className="text-xs uppercase tracking-wider text-zinc-500">
+                Position
+              </p>
+              <p className="mt-1 text-5xl font-semibold tabular-nums text-cyan-400">
+                {readyNow ? "Now" : `#${queue_position}`}
+              </p>
+            </div>
+            <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 px-4 py-4 text-center">
+              <p className="text-xs uppercase tracking-wider text-zinc-500">
+                Est. wait
+              </p>
+              <p className="mt-1 text-5xl font-semibold tabular-nums text-white">
+                {readyNow ? "0" : eta_minutes}
+                <span className="ml-1 text-lg font-medium text-zinc-400">min</span>
+              </p>
+            </div>
+          </div>
+        ) : null}
+        <p className="mt-3 text-center text-xs text-zinc-500">
+          {q.isFetching && !q.isLoading ? "Refreshing…" : "Updates automatically"}
         </p>
-        <p className="mt-4 text-base text-zinc-300">Status</p>
-        <p className="text-xl capitalize text-zinc-100">
-          {prettyStatus}
-        </p>
-        {q.isFetching && !q.isLoading ? (
-          <p className="mt-1 text-sm text-zinc-400">Refreshing…</p>
-        ) : (
-          <p className="mt-1 text-sm text-zinc-400">
-            This page auto-refreshes while you wait.
-          </p>
-        )}
 
         {waiting && q.data.telegram_link ? (
           <div className="mt-4 rounded-lg border border-sky-800/70 bg-sky-950/30 px-3 py-3">
@@ -230,14 +263,6 @@ export function StatusClient({ visitId }: { visitId: string }) {
 
         {waiting ? (
           <>
-            <p className="mt-4 text-base text-zinc-300">Position</p>
-            <p className="font-display text-4xl font-semibold text-cyan-700">
-              #{queue_position}
-            </p>
-            <p className="mt-2 text-base text-zinc-300">Estimated wait</p>
-            <p className="text-2xl font-medium text-zinc-100">
-              ~{eta_minutes} min
-            </p>
             {table_ready_expires_at ? (
               <ReadyBanner expiresAt={table_ready_expires_at} />
             ) : null}

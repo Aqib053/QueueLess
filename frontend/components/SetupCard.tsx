@@ -68,11 +68,11 @@ export function SetupCard() {
   }
 
   return (
-    <section className="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-6 shadow-xl">
-      <h2 className="font-display text-xl font-semibold text-white">
-        One-minute setup
+    <section className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 sm:p-8">
+      <h2 className="text-xl font-semibold text-white">
+        Venue details
       </h2>
-      <p className="mt-2 text-sm text-zinc-400">Create venue and share the QR.</p>
+      <p className="mt-2 text-sm text-zinc-400">The wait estimate uses your table count and average table time.</p>
 
       {id ? (
         <div className="mt-6 space-y-6 rounded-xl border border-zinc-800 bg-zinc-950/80 p-4">
@@ -97,7 +97,7 @@ export function SetupCard() {
 
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             <Link
-              className="inline-flex items-center justify-center rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500"
+              className="inline-flex items-center justify-center rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-cyan-400"
               href={`/join/${id}`}
             >
               Open guest join (preview)
@@ -121,7 +121,7 @@ export function SetupCard() {
               }}
               className="inline-flex items-center rounded-lg border border-zinc-700 px-3 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800"
             >
-              Edit restaurant details / New QR
+              Create a different venue
             </button>
           </div>
         </div>
@@ -174,9 +174,9 @@ export function SetupCard() {
           <button
             type="submit"
             disabled={loading}
-            className="sm:col-span-2 inline-flex items-center justify-center rounded-lg bg-cyan-600 px-4 py-2.5 font-medium text-white hover:bg-cyan-500 disabled:opacity-50"
+            className="sm:col-span-2 inline-flex items-center justify-center rounded-lg bg-cyan-500 px-4 py-2.5 font-semibold text-zinc-950 hover:bg-cyan-400 disabled:opacity-50"
           >
-            {loading ? "Creating…" : "Create venue & QR"}
+            {loading ? "Creating…" : "Create venue and QR"}
           </button>
         </form>
       )}

@@ -359,95 +359,76 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-zinc-800/90 bg-zinc-900/60 p-6 shadow-lg shadow-black/20">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
-            <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">
-              Venue
-            </p>
-            <h2 className="mt-1 font-display text-xl font-semibold text-white">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="truncate text-2xl font-semibold tracking-tight text-white sm:text-3xl">
               {restaurantName ?? "Restaurant"}
-            </h2>
-            <p className="mt-1 truncate font-mono text-xs text-zinc-500">
-              {restaurantId}
-            </p>
+            </h1>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-900/60 bg-emerald-950/40 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+              Live
+            </span>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {queueQ.isFetching && !queueQ.isLoading ? (
-              <span className="rounded-full bg-zinc-800 px-2.5 py-1 text-xs text-zinc-400">
-                Syncing…
-              </span>
-            ) : null}
-            <button
-              type="button"
-              onClick={requestDesktopAlerts}
-              className="rounded-lg border border-zinc-600 bg-zinc-950/50 px-3 py-2 text-xs font-medium text-zinc-200 hover:border-zinc-500 hover:bg-zinc-800/50"
-            >
-              Desktop alerts
-            </button>
-            <button
-              type="button"
-              onClick={downloadTodayCsv}
-              className="rounded-lg border border-zinc-600 bg-zinc-950/50 px-3 py-2 text-xs font-medium text-zinc-200 hover:border-zinc-500 hover:bg-zinc-800/50"
-            >
-              Export today CSV
-            </button>
-          </div>
+          <p className="mt-1 text-sm text-zinc-500">
+            {queueQ.isError
+              ? "Could not load the queue"
+              : waiting === 0
+                ? "No one is waiting"
+                : `${waiting} ${waiting === 1 ? "party" : "parties"} waiting`}
+            {queueQ.isFetching && !queueQ.isLoading ? " · syncing" : ""}
+          </p>
         </div>
-        <p className="mt-4 text-xs leading-relaxed text-zinc-500">
-          Queue refreshes every ~2.5s. Use{" "}
-          <strong className="text-zinc-400">Table ready</strong> to ping the guest on Telegram
-          (when the guest has linked Telegram).{" "}
-          <strong className="text-zinc-400">Seat</strong> when they sit;{" "}
-          <strong className="text-zinc-400">No-show</strong> if they do not arrive.
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={requestDesktopAlerts}
+            className="rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-sm font-medium text-zinc-200 transition hover:bg-zinc-800"
+          >
+            Desktop alerts
+          </button>
+          <button
+            type="button"
+            onClick={downloadTodayCsv}
+            className="rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-sm font-medium text-zinc-200 transition hover:bg-zinc-800"
+          >
+            Export CSV
+          </button>
+        </div>
+      </header>
 
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 px-4 py-3">
-            <p className="text-xs font-medium text-zinc-500">Waiting parties</p>
-            <p className="mt-1 font-display text-2xl font-semibold tabular-nums text-white">
-              {queueQ.isLoading ? "—" : waiting}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {[
+          { label: "Parties waiting", value: waiting, loading: queueQ.isLoading, accent: true },
+          { label: "Guests waiting", value: partyTotal, loading: queueQ.isLoading },
+          { label: "Seated today", value: metricsQ.data?.seated_today ?? 0, loading: metricsQ.isLoading },
+          { label: "Dropped today", value: metricsQ.data?.dropped_today ?? 0, loading: metricsQ.isLoading },
+        ].map((k) => (
+          <div
+            key={k.label}
+            className={`rounded-xl border px-5 py-4 ${
+              k.accent
+                ? "border-cyan-900/60 bg-cyan-950/20"
+                : "border-zinc-800 bg-zinc-900/50"
+            }`}
+          >
+            <p className="text-sm text-zinc-400">{k.label}</p>
+            <p className="mt-1 text-3xl font-semibold tabular-nums text-white">
+              {k.loading ? "—" : k.value}
             </p>
           </div>
-          <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 px-4 py-3">
-            <p className="text-xs font-medium text-zinc-500">Guests (covers)</p>
-            <p className="mt-1 font-display text-2xl font-semibold tabular-nums text-white">
-              {queueQ.isLoading ? "—" : partyTotal}
-            </p>
-          </div>
-          <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 px-4 py-3">
-            <p className="text-xs font-medium text-zinc-500">Handled today</p>
-            <p className="mt-1 font-display text-2xl font-semibold tabular-nums text-white">
-              {metricsQ.isLoading ? "—" : (metricsQ.data?.handled_today ?? 0)}
-            </p>
-            <p className="mt-1 text-[11px] text-zinc-500">
-              {metricsQ.isLoading
-                ? "Calculating..."
-                : `${metricsQ.data?.seated_today ?? 0} seated · ${metricsQ.data?.dropped_today ?? 0} dropped`}
-            </p>
-          </div>
-          <div className="col-span-2 rounded-xl border border-cyan-900/40 bg-cyan-950/20 px-4 py-3 sm:col-span-1">
-            <p className="text-xs font-medium text-cyan-200/80">Status</p>
-            <p className="mt-1 text-sm text-cyan-100/90">
-              {queueQ.isError
-                ? "Could not load queue"
-                : waiting === 0
-                  ? "Floor clear — no wait"
-                  : `${waiting} part${waiting === 1 ? "y" : "ies"} in line`}
-            </p>
-          </div>
-        </div>
-      </section>
+        ))}
+      </div>
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="space-y-6">
-      <section className="overflow-hidden rounded-2xl border border-zinc-800/90 bg-zinc-900/60 shadow-lg shadow-black/20">
+      <section className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/50">
         <div className="border-b border-zinc-800/80 px-6 py-4">
-          <h3 className="font-display text-sm font-semibold uppercase tracking-wide text-zinc-400">
+          <h3 className="text-base font-semibold text-white">
             Live queue
           </h3>
           <p className="mt-1 text-xs text-zinc-500">
-            New check-ins from QR appear automatically
+            New QR check-ins appear here. Table ready messages the guest on Telegram, Seat closes the entry.
           </p>
           <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
             <input
@@ -565,7 +546,7 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                   <div className="flex gap-4">
                     <div
-                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl font-display text-lg font-semibold tabular-nums ${
+                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-lg font-semibold tabular-nums ${
                         row.queue_position === 1
                           ? "bg-cyan-600 text-white"
                           : "bg-zinc-800 text-zinc-200"
@@ -657,8 +638,8 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
       </section>
         </div>
         <div className="space-y-6">
-      <section className="rounded-2xl border border-cyan-900/40 bg-zinc-900/70 p-6 shadow-lg shadow-black/20">
-        <h3 className="font-display text-sm font-semibold uppercase tracking-wide text-cyan-200/90">
+      <section className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
+        <h3 className="text-base font-semibold text-white">
           Add walk-in
         </h3>
         <p className="mt-1 text-xs text-zinc-400">
@@ -722,8 +703,8 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
         </button>
       </section>
 
-      <section className="rounded-2xl border border-zinc-800/90 bg-zinc-900/60 p-6 shadow-lg shadow-black/20">
-        <h3 className="font-display text-sm font-semibold uppercase tracking-wide text-zinc-400">
+      <section className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
+        <h3 className="text-base font-semibold text-white">
           Guest QR
         </h3>
         <div className="mt-4 border-t border-zinc-800/80 pt-6">
@@ -731,9 +712,9 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-zinc-800/90 bg-zinc-900/60 p-6 shadow-lg shadow-black/20">
-        <h3 className="font-display text-sm font-semibold uppercase tracking-wide text-zinc-400">
-          Server audit log
+      <section className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
+        <h3 className="text-base font-semibold text-white">
+          Activity log
         </h3>
         <p className="mt-1 text-xs text-zinc-500">
           Last 50 staff actions.

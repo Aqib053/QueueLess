@@ -8,7 +8,7 @@ const checklistItems = [
   { id: "printed_qr", label: "QR code printed or visible at host stand" },
   { id: "test_join", label: "Test join from a guest phone completed" },
   { id: "telegram_ready", label: "Telegram table-ready alert test completed" },
-  { id: "host_trained", label: "Host knows Seat / No-show / Table ready buttons" },
+  { id: "host_trained", label: "Host stand knows the Table ready, Seat and No-show buttons" },
 ] as const;
 
 type ChecklistId = (typeof checklistItems)[number]["id"];
@@ -46,10 +46,10 @@ export function ServiceSetupChecklist() {
   );
 
   return (
-    <section className="rounded-2xl border border-zinc-800/90 bg-zinc-900/40 p-6">
+    <section className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 sm:p-8">
       <div className="flex items-end justify-between gap-3">
-        <h2 className="font-display text-lg font-semibold text-white">
-          Service checklist
+        <h2 className="text-xl font-semibold text-white">
+          Before service
         </h2>
         <span className="text-xs text-zinc-500">
           {doneCount}/{checklistItems.length} done

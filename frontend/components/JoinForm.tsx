@@ -133,15 +133,11 @@ export function JoinForm({ restaurantId }: { restaurantId: string }) {
   }
 
   return (
-    <div className="card-surface bg-zinc-900/80 p-6 text-zinc-100 shadow-lg shadow-black/25">
-      {restaurantName ? (
-        <p className="text-base text-zinc-300">
-          You are joining{" "}
-          <strong className="text-zinc-100">{restaurantName}</strong>
-        </p>
-      ) : (
-        <p className="text-base text-zinc-300">Restaurant lookup…</p>
-      )}
+    <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 text-zinc-100 shadow-xl shadow-black/30">
+      <p className="text-xs uppercase tracking-wider text-zinc-500">Joining</p>
+      <p className="mt-0.5 text-xl font-semibold text-white">
+        {restaurantName ?? "Loading…"}
+      </p>
       {isLocked && joinGuard ? (
         <div className="mt-4 space-y-3 rounded-lg border border-cyan-900/60 bg-cyan-950/40 p-4">
           <p className="text-base font-medium text-cyan-200">
@@ -171,35 +167,47 @@ export function JoinForm({ restaurantId }: { restaurantId: string }) {
           <span className="text-zinc-300">Name</span>
           <input
             required
-            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-base text-zinc-100 outline-none ring-cyan-600 focus:ring-2"
+            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-3 text-base text-zinc-100 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/30"
             value={name}
             onChange={(e) => setName(e.target.value)}
             autoComplete="name"
           />
         </label>
-        <label className="flex flex-col gap-1.5 text-base">
+        <div className="flex flex-col gap-1.5 text-base">
           <span className="text-zinc-300">Party size</span>
-          <input
-            type="number"
-            min={1}
-            max={50}
-            required
-            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-base text-zinc-100 outline-none ring-cyan-600 focus:ring-2"
-            value={partySize}
-            onChange={(e) => setPartySize(Number(e.target.value))}
-          />
-        </label>
+          <div className="flex items-center justify-between rounded-lg border border-zinc-700 bg-zinc-950 p-1.5">
+            <button
+              type="button"
+              aria-label="Fewer guests"
+              onClick={() => setPartySize((n) => Math.max(1, n - 1))}
+              className="h-11 w-11 rounded-md text-2xl text-zinc-200 hover:bg-zinc-800"
+            >
+              −
+            </button>
+            <span className="text-xl font-semibold tabular-nums text-white">
+              {partySize}
+            </span>
+            <button
+              type="button"
+              aria-label="More guests"
+              onClick={() => setPartySize((n) => Math.min(50, n + 1))}
+              className="h-11 w-11 rounded-md text-2xl text-zinc-200 hover:bg-zinc-800"
+            >
+              +
+            </button>
+          </div>
+        </div>
         {error ? (
           <p className="text-base text-rose-300">{error}</p>
         ) : null}
-        <p className="rounded-lg border border-zinc-800 bg-zinc-950/70 px-3 py-2.5 text-sm leading-relaxed text-zinc-300">
-          By joining, you agree to receive waitlist updates for this visit. You
-          can leave the line anytime on the next screen.
+        <p className="text-xs leading-relaxed text-zinc-500">
+          We use your name only for this visit. You can leave the line from the
+          next screen.
         </p>
         <button
           type="submit"
           disabled={loading}
-          className="rounded-lg bg-cyan-700 px-4 py-3 text-base font-medium text-white hover:bg-cyan-600 disabled:opacity-50"
+          className="rounded-lg bg-cyan-500 px-4 py-3.5 text-base font-semibold text-zinc-950 transition hover:bg-cyan-400 disabled:opacity-50"
         >
           {loading ? "Joining…" : "Join queue"}
         </button>

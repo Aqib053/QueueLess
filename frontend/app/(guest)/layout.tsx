@@ -24,11 +24,10 @@ export default function GuestLayout({
             className="h-5.5 w-5.5 rounded object-cover"
             priority
           />
-          <p className="font-display text-lg font-semibold tracking-tight text-white">
+          <p className="text-lg font-semibold tracking-tight text-white">
             QueueLess
           </p>
         </div>
-        <p className="text-xs text-zinc-400">Guest check-in</p>
       </header>
       {children}
       <footer className="py-8 text-center text-xs text-zinc-500">
