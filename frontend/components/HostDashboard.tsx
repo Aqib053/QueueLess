@@ -434,7 +434,7 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
         ))}
       </div>
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="space-y-6">
       <section className={`overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/50 ${vis("queue")}`}>
         <div className="border-b border-zinc-800/80 px-6 py-4">
@@ -642,81 +642,6 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
           })()
         )}
       </section>
-        </div>
-        <div className="space-y-6">
-      <section className={`rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 sm:p-6 ${vis("add")}`}>
-        <h3 className="text-base font-semibold text-white">
-          Add walk-in
-        </h3>
-        <p className="mt-1 text-xs text-zinc-400">
-          Quick add for guests who arrive directly at the desk.
-        </p>
-        <form
-          className="mt-4 grid gap-4 sm:grid-cols-12"
-          onSubmit={(e) => {
-            e.preventDefault();
-            walkInM.mutate();
-          }}
-        >
-          <label className="flex flex-col gap-1.5 text-sm sm:col-span-4">
-            <span className="text-zinc-500">Name</span>
-            <input
-              required
-              placeholder="Guest name"
-              className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-zinc-100 outline-none ring-cyan-500/80 focus:ring-2"
-              value={wName}
-              onChange={(e) => setWName(e.target.value)}
-            />
-          </label>
-          <label className="flex flex-col gap-1.5 text-sm sm:col-span-4">
-            <span className="text-zinc-500">Phone (optional)</span>
-            <input
-              type="tel"
-              placeholder="+1…"
-              className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-zinc-100 outline-none ring-cyan-500/80 focus:ring-2"
-              value={wPhone}
-              onChange={(e) => setWPhone(e.target.value)}
-            />
-          </label>
-          <label className="flex flex-col gap-1.5 text-sm sm:col-span-2">
-            <span className="text-zinc-500">Party</span>
-            <input
-              type="number"
-              min={1}
-              max={50}
-              className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-zinc-100 outline-none ring-cyan-500/80 focus:ring-2"
-              value={wParty}
-              onChange={(e) => setWParty(Number(e.target.value))}
-            />
-          </label>
-          <div className="flex items-end sm:col-span-2">
-            <button
-              type="submit"
-              disabled={walkInM.isPending}
-              className="w-full rounded-lg bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-cyan-900/30 hover:bg-cyan-500 disabled:opacity-50"
-            >
-              {walkInM.isPending ? "Adding…" : "Add to queue"}
-            </button>
-          </div>
-        </form>
-        <button
-          type="button"
-          onClick={() => demoGuestsM.mutate()}
-          disabled={demoGuestsM.isPending}
-          className="mt-4 rounded-lg border border-dashed border-zinc-700 px-3 py-2 text-xs font-medium text-zinc-400 hover:border-cyan-600 hover:text-cyan-300 disabled:opacity-50"
-        >
-          {demoGuestsM.isPending ? "Adding…" : "＋ Fill with 3 demo guests"}
-        </button>
-      </section>
-
-      <section className={`rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 sm:p-6 ${vis("qr")}`}>
-        <h3 className="text-base font-semibold text-white">
-          Guest QR
-        </h3>
-        <div className="mt-4 border-t border-zinc-800/80 pt-6">
-          <StaffVenueQr restaurantId={restaurantId} />
-        </div>
-      </section>
 
       <section className={`rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 sm:p-6 ${vis("log")}`}>
         <h3 className="text-base font-semibold text-white">
@@ -756,6 +681,81 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
               ))}
             </ul>
           )}
+        </div>
+      </section>
+        </div>
+        <div className="space-y-6 xl:sticky xl:top-24">
+      <section className={`rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 sm:p-6 ${vis("add")}`}>
+        <h3 className="text-base font-semibold text-white">
+          Add walk-in
+        </h3>
+        <p className="mt-1 text-xs text-zinc-400">
+          Quick add for guests who arrive directly at the desk.
+        </p>
+        <form
+          className="mt-4 grid gap-4 grid-cols-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            walkInM.mutate();
+          }}
+        >
+          <label className="flex flex-col gap-1.5 text-sm col-span-2">
+            <span className="text-zinc-500">Name</span>
+            <input
+              required
+              placeholder="Guest name"
+              className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-zinc-100 outline-none ring-cyan-500/80 focus:ring-2"
+              value={wName}
+              onChange={(e) => setWName(e.target.value)}
+            />
+          </label>
+          <label className="flex flex-col gap-1.5 text-sm col-span-2">
+            <span className="text-zinc-500">Phone (optional)</span>
+            <input
+              type="tel"
+              placeholder="+1…"
+              className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-zinc-100 outline-none ring-cyan-500/80 focus:ring-2"
+              value={wPhone}
+              onChange={(e) => setWPhone(e.target.value)}
+            />
+          </label>
+          <label className="flex flex-col gap-1.5 text-sm col-span-1">
+            <span className="text-zinc-500">Party</span>
+            <input
+              type="number"
+              min={1}
+              max={50}
+              className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-zinc-100 outline-none ring-cyan-500/80 focus:ring-2"
+              value={wParty}
+              onChange={(e) => setWParty(Number(e.target.value))}
+            />
+          </label>
+          <div className="flex items-end col-span-1">
+            <button
+              type="submit"
+              disabled={walkInM.isPending}
+              className="w-full rounded-lg bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-cyan-900/30 hover:bg-cyan-500 disabled:opacity-50"
+            >
+              {walkInM.isPending ? "Adding…" : "Add to queue"}
+            </button>
+          </div>
+        </form>
+        <button
+          type="button"
+          onClick={() => demoGuestsM.mutate()}
+          disabled={demoGuestsM.isPending}
+          className="mt-4 rounded-lg border border-dashed border-zinc-700 px-3 py-2 text-xs font-medium text-zinc-400 hover:border-cyan-600 hover:text-cyan-300 disabled:opacity-50"
+        >
+          {demoGuestsM.isPending ? "Adding…" : "＋ Fill with 3 demo guests"}
+        </button>
+      </section>
+
+      <section className={`rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 sm:p-6 ${vis("qr")}`}>
+        <h3 className="text-base font-semibold text-white">
+          Guest QR
+        </h3>
+        <div className="mt-4 border-t border-zinc-800/80 pt-6">
+          <StaffVenueQr restaurantId={restaurantId} />
         </div>
       </section>
         </div>
