@@ -8,7 +8,7 @@ from core.auth import StaffUser
 from core.limiter import limiter
 from db.session import get_db
 from models.restaurant import Restaurant
-from schemas.restaurant import RestaurantCreate, RestaurantOut
+from schemas.restaurant import RestaurantCreate, RestaurantOut, RestaurantUpdate
 
 router = APIRouter(prefix="/api", tags=["restaurants"])
 
@@ -38,6 +38,25 @@ def create_restaurant(
 def my_restaurants(db: Session = Depends(get_db), user_id: str = StaffUser):
     stmt = select(Restaurant).where(Restaurant.owner_id == user_id).order_by(Restaurant.name)
     return list(db.scalars(stmt).all())
+
+
+@router.patch("/restaurants/{restaurant_id}", response_model=RestaurantOut)
+def update_restaurant(
+    restaurant_id: uuid.UUID,
+    body: RestaurantUpdate,
+    db: Session = Depends(get_db),
+    user_id: str = StaffUser,
+):
+    r = db.get(Restaurant, restaurant_id)
+    if r is None or r.owner_id != user_id:
+        raise HTTPException(status_code=404, detail="Restaurant not found")
+    for field, value in body.model_dump(exclude_unset=True).items():
+        if value is None and field != "location":
+            continue
+        setattr(r, field, value)
+    db.commit()
+    db.refresh(r)
+    return r
 
 
 @router.get("/restaurants/{restaurant_id}", response_model=RestaurantOut)

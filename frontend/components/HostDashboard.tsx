@@ -5,12 +5,14 @@ import { useUser } from "@clerk/nextjs";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { StaffVenueQr } from "@/components/StaffVenueQr";
+import { VenueSettings } from "@/components/VenueSettings";
 import {
   addWalkIn,
   getAuditLogs,
   getQueue,
   getHostMetrics,
   getRestaurant,
+  type Restaurant,
   markNoShow,
   notifyTableReady,
   type QueueEntry,
@@ -24,7 +26,12 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
   const qc = useQueryClient();
   const { user } = useUser();
   const actorId = user?.id || undefined;
-  const [restaurantName, setRestaurantName] = useState<string | null>(null);
+  const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
+  const restaurantName = restaurant?.name ?? null;
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  type Tab = "queue" | "add" | "qr" | "log";
+  const [tab, setTab] = useState<Tab>("queue");
+  const vis = (t: Tab) => (tab === t ? "" : "hidden lg:block");
   const [wName, setWName] = useState("");
   const [wPhone, setWPhone] = useState("");
   const [wParty, setWParty] = useState(2);
@@ -99,9 +106,9 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
     (async () => {
       try {
         const r = await getRestaurant(restaurantId);
-        if (!c) setRestaurantName(r.name);
+        if (!c) setRestaurant(r);
       } catch {
-        if (!c) setRestaurantName(null);
+        if (!c) setRestaurant(null);
       }
     })();
     return () => {
@@ -382,15 +389,22 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={() => setSettingsOpen(true)}
+            className="rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2.5 text-sm font-medium text-zinc-200 transition hover:bg-zinc-800"
+          >
+            Settings
+          </button>
+          <button
+            type="button"
             onClick={requestDesktopAlerts}
-            className="rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-sm font-medium text-zinc-200 transition hover:bg-zinc-800"
+            className="rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2.5 text-sm font-medium text-zinc-200 transition hover:bg-zinc-800"
           >
             Desktop alerts
           </button>
           <button
             type="button"
             onClick={downloadTodayCsv}
-            className="rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-sm font-medium text-zinc-200 transition hover:bg-zinc-800"
+            className="rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2.5 text-sm font-medium text-zinc-200 transition hover:bg-zinc-800"
           >
             Export CSV
           </button>
@@ -422,7 +436,7 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="space-y-6">
-      <section className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/50">
+      <section className={`overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/50 ${vis("queue")}`}>
         <div className="border-b border-zinc-800/80 px-6 py-4">
           <h3 className="text-base font-semibold text-white">
             Live queue
@@ -575,9 +589,9 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
                       </p>
                     </div>
                   </div>
-                  <div className="flex flex-wrap gap-2 lg:justify-end">
+                  <div className="grid grid-cols-3 gap-2 lg:flex lg:flex-wrap lg:justify-end">
                     {acting?.visitId === row.visit.id ? (
-                      <span className="rounded-lg border border-zinc-700 bg-zinc-950/40 px-3 py-2 text-xs font-medium uppercase tracking-wide text-zinc-400">
+                      <span className="col-span-3 rounded-lg border border-zinc-700 bg-zinc-950/40 px-3 py-2 text-center text-xs font-medium uppercase tracking-wide text-zinc-400">
                         {acting.action === "notify"
                           ? "Notifying..."
                           : acting.action === "seat"
@@ -589,7 +603,7 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
                     ) : null}
                     <button
                       type="button"
-                      className="rounded-lg border border-zinc-600 bg-zinc-950/40 px-3 py-2 text-sm font-medium text-zinc-200 hover:bg-zinc-800"
+                      className="min-h-[44px] rounded-lg border border-zinc-600 bg-zinc-950/40 px-3 py-2 text-sm font-medium text-zinc-200 hover:bg-zinc-800"
                       onClick={() =>
                         notifyM.mutate({ id: row.visit.id, guest: row.visit.name })
                       }
@@ -599,7 +613,7 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
                     </button>
                     <button
                       type="button"
-                      className="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-500"
+                      className="min-h-[44px] rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-500"
                       onClick={() =>
                         seatM.mutate({ id: row.visit.id, guest: row.visit.name })
                       }
@@ -609,16 +623,8 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
                     </button>
                     <button
                       type="button"
-                      className="rounded-lg border border-rose-900/50 bg-rose-950/30 px-3 py-2 text-sm font-medium text-rose-200/90 hover:bg-rose-950/50"
+                      className="min-h-[44px] rounded-lg border border-rose-900/50 bg-rose-950/30 px-3 py-2 text-sm font-medium text-rose-200/90 hover:bg-rose-950/50"
                       onClick={() => {
-                        if (
-                          typeof window !== "undefined" &&
-                          !window.confirm(
-                            `Mark ${row.visit.name} as no-show? This removes them from the active queue.`
-                          )
-                        ) {
-                          return;
-                        }
                         scheduleNoShow(row);
                       }}
                       disabled={Boolean(acting)}
@@ -638,7 +644,7 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
       </section>
         </div>
         <div className="space-y-6">
-      <section className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
+      <section className={`rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 sm:p-6 ${vis("add")}`}>
         <h3 className="text-base font-semibold text-white">
           Add walk-in
         </h3>
@@ -703,7 +709,7 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
         </button>
       </section>
 
-      <section className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
+      <section className={`rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 sm:p-6 ${vis("qr")}`}>
         <h3 className="text-base font-semibold text-white">
           Guest QR
         </h3>
@@ -712,7 +718,7 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
         </div>
       </section>
 
-      <section className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
+      <section className={`rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 sm:p-6 ${vis("log")}`}>
         <h3 className="text-base font-semibold text-white">
           Activity log
         </h3>
@@ -754,6 +760,52 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
       </section>
         </div>
       </div>
+
+      <nav
+        aria-label="Dashboard sections"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-800 bg-zinc-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+      >
+        <div className="mx-auto grid max-w-xl grid-cols-4">
+          {(
+            [
+              ["queue", "Queue", waiting],
+              ["add", "Add", null],
+              ["qr", "QR", null],
+              ["log", "Log", null],
+            ] as const
+          ).map(([key, label, count]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setTab(key)}
+              aria-current={tab === key}
+              className={`relative flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-xs font-medium transition ${
+                tab === key ? "text-cyan-300" : "text-zinc-500"
+              }`}
+            >
+              <span className="text-base leading-none">
+                {key === "queue" ? "☰" : key === "add" ? "＋" : key === "qr" ? "▦" : "≡"}
+              </span>
+              {label}
+              {count ? (
+                <span className="absolute right-[22%] top-1.5 rounded-full bg-cyan-500 px-1.5 text-[10px] font-semibold text-zinc-950">
+                  {count}
+                </span>
+              ) : null}
+            </button>
+          ))}
+        </div>
+      </nav>
+
+      <VenueSettings
+        restaurant={restaurant}
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        onSaved={(r) => {
+          setRestaurant(r);
+          qc.invalidateQueries({ queryKey: queueKey });
+        }}
+      />
     </div>
   );
 }

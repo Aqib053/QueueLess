@@ -12,7 +12,7 @@ export default async function GuestJoinPage({ params }: Props) {
         </h1>
         <p className="mx-auto mt-3 max-w-lg text-center text-base leading-relaxed text-zinc-300">
           Add your <strong className="text-zinc-200">name</strong> and{" "}
-          <strong className="text-zinc-200">party size</strong> to join the line.
+          <strong className="text-zinc-200">party size</strong>{" "}to join the line.
           Next you&apos;ll see your position, and you can turn on Telegram
           alerts for when your table is ready.
         </p>

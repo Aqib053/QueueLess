@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { getRestaurant, joinQueue } from "@/services/api";
+import { getRestaurant, getVisitStatus, joinQueue } from "@/services/api";
 
 const DEFAULT_JOIN_LOCK_MINUTES = 120;
 const joinLockMinutes =
@@ -96,6 +96,29 @@ export function JoinForm({ restaurantId }: { restaurantId: string }) {
     setJoinGuard(null);
   }, [joinGuard, joinGuardKey, nowMs]);
 
+  // The lock only applies while the earlier visit is still waiting.
+  const guardVisitId = joinGuard?.visitId;
+  useEffect(() => {
+    if (!guardVisitId) return;
+    let cancelled = false;
+    getVisitStatus(guardVisitId)
+      .then((st) => {
+        if (cancelled || st.visit.status === "waiting") return;
+        localStorage.removeItem(joinGuardKey);
+        setJoinGuard(null);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        if (err instanceof Error && /not found/i.test(err.message)) {
+          localStorage.removeItem(joinGuardKey);
+          setJoinGuard(null);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [guardVisitId, joinGuardKey]);
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (joinGuard && nowMs < joinGuard.lockedUntilMs) {
@@ -139,26 +162,20 @@ export function JoinForm({ restaurantId }: { restaurantId: string }) {
         {restaurantName ?? "Loading…"}
       </p>
       {isLocked && joinGuard ? (
-        <div className="mt-4 space-y-3 rounded-lg border border-cyan-900/60 bg-cyan-950/40 p-4">
-          <p className="text-base font-medium text-cyan-200">
-            This device has already submitted this form.
+        <div className="mt-5 space-y-4 rounded-xl border border-cyan-900/60 bg-cyan-950/30 p-5">
+          <p className="text-lg font-semibold text-cyan-100">
+            You&apos;re already in line
           </p>
-          <p className="text-base text-cyan-100/90">
-            You can fill the form again after{" "}
-            <strong>
-              {new Date(joinGuard.lockedUntilMs).toLocaleTimeString([], {
-                hour: "numeric",
-                minute: "2-digit",
-              })}
-            </strong>
-            .
+          <p className="text-sm text-cyan-100/80">
+            This phone joined the waitlist earlier. Open your status page to
+            see your position or leave the line.
           </p>
           <button
             type="button"
-            className="rounded-lg bg-cyan-700 px-3 py-2.5 text-base font-medium text-white hover:bg-cyan-600"
+            className="w-full rounded-lg bg-cyan-500 px-4 py-3.5 text-base font-semibold text-zinc-950 hover:bg-cyan-400"
             onClick={() => router.push(`/status/${joinGuard.visitId}`)}
           >
-            View your queue status
+            View my place in line
           </button>
         </div>
       ) : (
