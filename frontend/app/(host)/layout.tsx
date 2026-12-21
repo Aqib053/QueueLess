@@ -21,7 +21,7 @@ export default function HostLayout({
       <header className="sticky top-0 z-10 border-b border-zinc-800/90 bg-zinc-950/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
           <div className="flex min-w-0 items-center gap-4">
-            <Link href="/" className="flex shrink-0 items-center gap-2.5 text-white">
+            <Link href="/setup" className="flex shrink-0 items-center gap-2.5 text-white">
               <Image
                 src="/logo.svg"
                 alt="QueueLess logo"

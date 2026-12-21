@@ -4,6 +4,30 @@ import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { cancelVisit, getVisitStatus } from "@/services/api";
 
+function ReadyBanner({ expiresAt }: { expiresAt: string }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(t);
+  }, []);
+  const msLeft = Math.max(0, new Date(expiresAt).getTime() - now);
+  const mm = Math.floor(msLeft / 60000);
+  const ss = String(Math.floor((msLeft % 60000) / 1000)).padStart(2, "0");
+  return (
+    <div className="mt-4 animate-pulse rounded-xl border border-emerald-500/60 bg-emerald-950/40 px-4 py-4 text-center shadow-[0_0_40px_rgba(16,185,129,0.25)]">
+      <p className="text-2xl font-semibold text-emerald-200">
+        🍽️ Your table is ready!
+      </p>
+      <p className="mt-1 text-base text-emerald-100/90">
+        Head to the host stand — we&apos;re holding it for
+      </p>
+      <p className="font-display text-4xl font-semibold tabular-nums text-white">
+        {mm}:{ss}
+      </p>
+    </div>
+  );
+}
+
 export function StatusClient({ visitId }: { visitId: string }) {
   const qc = useQueryClient();
   const prevTableReadyRef = useRef(false);
@@ -216,15 +240,7 @@ export function StatusClient({ visitId }: { visitId: string }) {
               ~{eta_minutes} min
             </p>
             {table_ready_expires_at ? (
-              <p className="mt-4 rounded-lg border border-cyan-900/60 bg-cyan-950/30 px-3 py-2.5 text-base text-cyan-100">
-                Your table is ready. Please arrive by{" "}
-                <strong className="text-cyan-200">
-                  {new Date(table_ready_expires_at).toLocaleTimeString([], {
-                    hour: "numeric",
-                    minute: "2-digit",
-                  })}
-                </strong>
-              </p>
+              <ReadyBanner expiresAt={table_ready_expires_at} />
             ) : null}
           </>
         ) : null}
