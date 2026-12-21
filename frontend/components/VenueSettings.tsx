@@ -18,6 +18,7 @@ export function VenueSettings({
   const [name, setName] = useState("");
   const [location, setLocation] = useState("");
   const [avg, setAvg] = useState(45);
+  const [tables, setTables] = useState(10);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -25,6 +26,7 @@ export function VenueSettings({
       setName(restaurant.name);
       setLocation(restaurant.location ?? "");
       setAvg(restaurant.avg_table_time);
+      setTables(restaurant.table_count);
     }
   }, [open, restaurant]);
 
@@ -46,6 +48,7 @@ export function VenueSettings({
         name: name.trim(),
         location: location.trim(),
         avg_table_time: avg,
+        table_count: tables,
       });
       onSaved(r);
       toast.success("Settings saved");
@@ -99,6 +102,19 @@ export function VenueSettings({
           <label className="flex flex-col gap-1.5 text-sm text-zinc-300">
             Location (optional)
             <input value={location} onChange={(e) => setLocation(e.target.value)} className={field} />
+          </label>
+          <label className="flex flex-col gap-1.5 text-sm text-zinc-300">
+            Number of tables
+            <input
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={500}
+              required
+              value={tables}
+              onChange={(e) => setTables(Number(e.target.value))}
+              className={field}
+            />
           </label>
           <label className="flex flex-col gap-1.5 text-sm text-zinc-300">
             Average table time (minutes)
