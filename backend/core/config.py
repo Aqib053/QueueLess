@@ -38,6 +38,13 @@ class Settings(BaseSettings):
     # Random string; Telegram echoes it in X-Telegram-Bot-Api-Secret-Token on webhooks.
     telegram_webhook_secret: str = ""
 
+    # Clerk session-token verification for staff routes.
+    # JWKS URL looks like https://<your-instance>.clerk.accounts.dev/.well-known/jwks.json
+    clerk_jwks_url: str = ""
+    clerk_issuer: str = ""
+    # Local dev / tests only. Never enable in production.
+    auth_disabled: bool = False
+
     table_ready_grace_minutes: int = 10
     reminder_before_expiry_minutes: int = 2
 

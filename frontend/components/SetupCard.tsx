@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { StaffVenueQr } from "@/components/StaffVenueQr";
-import { createRestaurant } from "@/services/api";
+import { createRestaurant, getMyRestaurants } from "@/services/api";
 import {
   clearStaffVenue,
   loadStaffVenue,
@@ -22,11 +22,23 @@ export function SetupCard() {
   const [savedVenueName, setSavedVenueName] = useState<string | null>(null);
 
   useEffect(() => {
-    const existing = loadStaffVenue();
-    if (existing) {
-      setId(existing.id);
-      setSavedVenueName(existing.name || null);
-    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const mine = await getMyRestaurants();
+        if (cancelled || mine.length === 0) return;
+        const preferred = loadStaffVenue();
+        const pick = mine.find((r) => r.id === preferred?.id) ?? mine[0];
+        setId(pick.id);
+        setSavedVenueName(pick.name);
+        saveStaffVenue({ id: pick.id, name: pick.name });
+      } catch {
+        /* not signed in yet or API down — show the create form */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   async function onSubmit(e: React.FormEvent) {

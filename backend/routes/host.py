@@ -3,6 +3,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
+from core.auth import StaffUser
 from core.limiter import limiter
 from db.session import get_db
 from schemas.visit import (
@@ -12,23 +13,35 @@ from schemas.visit import (
     VisitOut,
     WalkInRequest,
 )
+from models.restaurant import Restaurant
+from models.visit import Visit
 from services import queue_service
 
 router = APIRouter(prefix="/api", tags=["host"])
 
 
-def _staff_actor(request: Request) -> str | None:
-    v = request.headers.get("x-staff-actor", "").strip()
-    return v or None
+def _owned_restaurant(db: Session, restaurant_id: uuid.UUID, user_id: str) -> Restaurant:
+    r = queue_service.get_restaurant_or_none(db, restaurant_id)
+    # 404 (not 403) for other people's venues so ids can't be probed.
+    if r is None or r.owner_id != user_id:
+        raise HTTPException(status_code=404, detail="Restaurant not found")
+    return r
+
+
+def _owned_visit(db: Session, visit_id: uuid.UUID, user_id: str) -> Visit:
+    v = db.get(Visit, visit_id)
+    if v is None or v.restaurant.owner_id != user_id:
+        raise HTTPException(status_code=404, detail="Visit not found")
+    return v
 
 
 @router.get("/queue/{restaurant_id}", response_model=list[QueueEntry])
 def get_queue(
     restaurant_id: uuid.UUID,
     db: Session = Depends(get_db),
+    user_id: str = StaffUser,
 ):
-    if queue_service.get_restaurant_or_none(db, restaurant_id) is None:
-        raise HTTPException(status_code=404, detail="Restaurant not found")
+    _owned_restaurant(db, restaurant_id, user_id)
     rows = queue_service.build_queue_entries(db, restaurant_id)
     return [
         QueueEntry(
@@ -45,9 +58,9 @@ def get_queue(
 def get_metrics(
     restaurant_id: uuid.UUID,
     db: Session = Depends(get_db),
+    user_id: str = StaffUser,
 ):
-    if queue_service.get_restaurant_or_none(db, restaurant_id) is None:
-        raise HTTPException(status_code=404, detail="Restaurant not found")
+    _owned_restaurant(db, restaurant_id, user_id)
     return queue_service.todays_metrics(db, restaurant_id)
 
 
@@ -55,18 +68,19 @@ def get_metrics(
 def get_audit_logs(
     restaurant_id: uuid.UUID,
     db: Session = Depends(get_db),
+    user_id: str = StaffUser,
 ):
-    if queue_service.get_restaurant_or_none(db, restaurant_id) is None:
-        raise HTTPException(status_code=404, detail="Restaurant not found")
+    _owned_restaurant(db, restaurant_id, user_id)
     return queue_service.latest_audit_logs(db, restaurant_id, limit=50)
 
 
 @router.post("/seat/{visit_id}", response_model=VisitOut)
 def seat_visit(
-    request: Request,
     visit_id: uuid.UUID,
     db: Session = Depends(get_db),
+    user_id: str = StaffUser,
 ):
+    _owned_visit(db, visit_id, user_id)
     visit = queue_service.seat_visit(db, visit_id)
     if visit is None:
         raise HTTPException(status_code=404, detail="Visit not found or not waiting")
@@ -76,7 +90,7 @@ def seat_visit(
         visit_id=visit.id,
         action="seated",
         guest_name=visit.name,
-        actor=_staff_actor(request),
+        actor=user_id,
     )
     db.commit()
     return visit
@@ -88,7 +102,9 @@ def add_walkin(
     request: Request,
     body: WalkInRequest,
     db: Session = Depends(get_db),
+    user_id: str = StaffUser,
 ):
+    _owned_restaurant(db, body.restaurant_id, user_id)
     try:
         visit = queue_service.join_queue(
             db,
@@ -103,7 +119,7 @@ def add_walkin(
             visit_id=visit.id,
             action="walk_in",
             guest_name=visit.name,
-            actor=_staff_actor(request),
+            actor=user_id,
         )
         db.commit()
         return visit
@@ -113,10 +129,11 @@ def add_walkin(
 
 @router.post("/no-show/{visit_id}", response_model=VisitOut)
 def no_show(
-    request: Request,
     visit_id: uuid.UUID,
     db: Session = Depends(get_db),
+    user_id: str = StaffUser,
 ):
+    _owned_visit(db, visit_id, user_id)
     visit = queue_service.no_show_visit(db, visit_id)
     if visit is None:
         raise HTTPException(status_code=404, detail="Visit not found or not waiting")
@@ -126,7 +143,7 @@ def no_show(
         visit_id=visit.id,
         action="no_show",
         guest_name=visit.name,
-        actor=_staff_actor(request),
+        actor=user_id,
     )
     db.commit()
     return visit
@@ -134,10 +151,11 @@ def no_show(
 
 @router.post("/notify-ready/{visit_id}", response_model=VisitOut)
 def notify_ready(
-    request: Request,
     visit_id: uuid.UUID,
     db: Session = Depends(get_db),
+    user_id: str = StaffUser,
 ):
+    _owned_visit(db, visit_id, user_id)
     """
     Notify guest that table is ready; starts the grace-period timer (PRD §12).
     """
@@ -150,7 +168,7 @@ def notify_ready(
         visit_id=visit.id,
         action="table_ready",
         guest_name=visit.name,
-        actor=_staff_actor(request),
+        actor=user_id,
     )
     db.commit()
     return visit
