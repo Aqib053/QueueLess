@@ -8,7 +8,7 @@ export default function StaffSignInPage() {
         <div className="space-y-5 p-6 sm:p-10">
           <QueueLessLogo compact />
           <p className="max-w-sm text-sm font-medium text-cyan-200 sm:text-base">
-            Staff access only - sign in to manage live queues and guest flow.
+            Staff only. Sign in to manage your waitlist.
           </p>
           <div>
             <SignIn
@@ -46,8 +46,7 @@ export default function StaffSignInPage() {
               Welcome back.
             </h2>
             <p className="animate-oneliner max-w-sm text-zinc-300">
-              Keep queues moving smoothly with faster check-ins and better floor
-              control.
+              Run the waitlist, walk-ins and table-ready alerts.
             </p>
           </div>
         </div>

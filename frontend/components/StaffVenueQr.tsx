@@ -97,7 +97,7 @@ export function StaffVenueQr({
 
           <JoinQrCode
             joinUrl={qrUrl}
-            caption="Guests scan, fill details, and appear in queue."
+            caption="Guests scan, enter their details, and join the queue."
           />
         </>
       )}

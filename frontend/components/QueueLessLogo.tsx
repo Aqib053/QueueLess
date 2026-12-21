@@ -21,7 +21,7 @@ export function QueueLessLogo({ compact = false }: QueueLessLogoProps) {
         </p>
         {!compact ? (
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-zinc-300">
-            Faster Guest Flow
+            QR Waitlist
           </p>
         ) : null}
       </div>

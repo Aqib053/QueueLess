@@ -32,7 +32,7 @@ export default function GuestLayout({
       </header>
       {children}
       <footer className="py-8 text-center text-xs text-zinc-500">
-        You’re in the restaurant waitlist · ETA updates automatically
+        Wait times update automatically
       </footer>
     </div>
   );

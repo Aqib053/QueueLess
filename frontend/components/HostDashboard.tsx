@@ -733,7 +733,7 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
           Server audit log
         </h3>
         <p className="mt-1 text-xs text-zinc-500">
-          Last 50 actions saved in the backend database.
+          Last 50 staff actions.
         </p>
         <div className="mt-4">
           {auditQ.isLoading ? (

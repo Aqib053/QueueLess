@@ -27,6 +27,7 @@ def _token(sub: str, exp_in: int = 300) -> dict:
 def strict_auth(monkeypatch):
     monkeypatch.setattr(settings, "auth_disabled", False)
     monkeypatch.setattr(settings, "clerk_jwks_url", "https://example.test/jwks.json")
+    monkeypatch.setattr(settings, "clerk_issuer", "")
     monkeypatch.setattr(auth, "_jwks_client", lambda url: _FakeJwks())
 
 

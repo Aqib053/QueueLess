@@ -12,8 +12,7 @@ export default async function StaffDashboardPage({ params }: Props) {
             Operations
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-400">
-            Desk view: guest QR, walk-ins, and the live line. Guests use the
-            light check-in app; you manage status here.{" "}
+            Guest QR, walk-ins and the live line.{" "}
             <strong className="font-medium text-zinc-300">Table ready</strong>{" "}
             pings the guest on Telegram if they linked it.
           </p>
