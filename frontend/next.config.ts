@@ -18,6 +18,9 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: process.cwd(),
   },
+  async redirects() {
+    return [{ source: "/website", destination: "/", permanent: true }];
+  },
   async rewrites() {
     return [
       {

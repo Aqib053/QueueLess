@@ -1,6 +1,6 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 
-const isStaffRoute = createRouteMatcher(["/", "/host(.*)"]);
+const isStaffRoute = createRouteMatcher(["/setup(.*)", "/host(.*)"]);
 
 export default clerkMiddleware(async (auth, req) => {
   if (isStaffRoute(req)) {

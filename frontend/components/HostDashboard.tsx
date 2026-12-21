@@ -186,6 +186,28 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
     },
   });
 
+  const demoGuestsM = useMutation({
+    mutationFn: async () => {
+      const guests = [
+        { name: "Priya Sharma", party_size: 2 },
+        { name: "Rahul Verma", party_size: 4 },
+        { name: "Ananya Iyer", party_size: 3 },
+      ];
+      for (const g of guests) {
+        await addWalkIn({ restaurant_id: restaurantId, ...g }, actorId);
+      }
+    },
+    onSuccess: () => {
+      invalidate();
+      toast.success("Added 3 demo guests");
+    },
+    onError: (err) => {
+      toast.error("Could not add demo guests", {
+        description: err instanceof Error ? err.message : "Unknown error",
+      });
+    },
+  });
+
   const notifyM = useMutation({
     mutationFn: ({ id }: { id: string; guest: string }) =>
       notifyTableReady(id, actorId),
@@ -472,6 +494,14 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
             </button>
           </div>
         </form>
+        <button
+          type="button"
+          onClick={() => demoGuestsM.mutate()}
+          disabled={demoGuestsM.isPending}
+          className="mt-4 rounded-lg border border-dashed border-zinc-700 px-3 py-2 text-xs font-medium text-zinc-400 hover:border-cyan-600 hover:text-cyan-300 disabled:opacity-50"
+        >
+          {demoGuestsM.isPending ? "Adding…" : "＋ Fill with 3 demo guests"}
+        </button>
       </section>
 
       <section className="overflow-hidden rounded-2xl border border-zinc-800/90 bg-zinc-900/60 shadow-lg shadow-black/20">

@@ -14,6 +14,7 @@ export default function StaffSignInPage() {
             <SignIn
               routing="path"
               path="/sign-in"
+              forceRedirectUrl="/setup"
               signUpUrl="/sign-up"
               appearance={{
                 elements: {

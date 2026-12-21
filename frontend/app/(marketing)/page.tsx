@@ -4,10 +4,12 @@ import Link from "next/link";
 import { WebsiteDemoForm } from "@/components/WebsiteDemoForm";
 
 export const metadata: Metadata = {
-  title: "QueueLess Website",
+  title: "QueueLess — QR waitlist for restaurants",
   description:
     "QueueLess helps restaurants reduce waitline chaos with QR check-ins and live queue operations.",
 };
+
+const demoId = process.env.NEXT_PUBLIC_DEMO_RESTAURANT_ID?.trim();
 
 export default function WebsitePage() {
   return (
@@ -50,11 +52,19 @@ export default function WebsitePage() {
                 ready alerts, and seating in one dashboard.
               </p>
               <div className="flex flex-wrap gap-3 pt-2">
+                {demoId ? (
+                  <Link
+                    href={`/join/${demoId}`}
+                    className="rounded-lg bg-cyan-500 px-5 py-3 text-sm font-semibold text-zinc-950 shadow-[0_8px_30px_rgba(34,211,238,0.35)] hover:bg-cyan-400"
+                  >
+                    Try the guest check-in →
+                  </Link>
+                ) : null}
                 <Link
-                  href="/"
+                  href="/setup"
                   className="rounded-lg border border-zinc-700 bg-zinc-900 px-5 py-3 text-sm font-medium text-zinc-200 hover:bg-zinc-800"
                 >
-                  Open product
+                  Staff sign in
                 </Link>
                 <a
                   href="mailto:queuelessteam@gmail.com"
@@ -138,7 +148,7 @@ export default function WebsitePage() {
                     Add guest in seconds
                   </p>
                   <p className="mt-1 text-sm text-zinc-300">
-                    Name, phone, party size, and queue assignment.
+                    Name, party size, optional phone — straight into the queue.
                   </p>
                 </div>
                 <div className="sticky top-28 rounded-2xl border border-zinc-700 bg-zinc-900 p-4 shadow-[0_16px_40px_rgba(0,0,0,0.45)] [transform:perspective(1200px)_rotateX(8deg)_rotateY(-8deg)]">
