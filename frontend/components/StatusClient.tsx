@@ -137,6 +137,34 @@ export function StatusClient({ visitId }: { visitId: string }) {
           </p>
         )}
 
+        {waiting && q.data.telegram_link ? (
+          <div className="mt-4 rounded-lg border border-sky-800/70 bg-sky-950/30 px-3 py-3">
+            <p className="text-sm text-sky-100">
+              <strong>Don&apos;t stare at this page.</strong> Get a Telegram
+              message the moment your table at{" "}
+              {q.data.restaurant_name ?? "the restaurant"} is ready — works with
+              your phone locked.
+            </p>
+            <a
+              href={q.data.telegram_link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-sky-600 px-4 py-2.5 text-base font-semibold text-white shadow hover:bg-sky-500"
+            >
+              <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden>
+                <path d="M9.78 15.28 9.6 19.4c.4 0 .57-.17.78-.38l1.87-1.8 3.88 2.84c.71.39 1.22.19 1.41-.66l2.55-11.96c.23-1.06-.38-1.47-1.08-1.21L3.04 12.1c-1.03.4-1.01.97-.18 1.23l3.83 1.19 8.9-5.6c.42-.27.8-.12.49.15" />
+              </svg>
+              Get Telegram alerts
+            </a>
+          </div>
+        ) : null}
+        {waiting && visit.telegram_linked ? (
+          <p className="mt-4 rounded-lg border border-sky-800/70 bg-sky-950/30 px-3 py-2.5 text-sm text-sky-100">
+            ✓ Telegram connected — we&apos;ll message you when your table is
+            ready.
+          </p>
+        ) : null}
+
         {waiting &&
         !readyNow &&
         notifyPermission !== null &&
@@ -147,14 +175,12 @@ export function StatusClient({ visitId }: { visitId: string }) {
                 You&apos;ll get a{" "}
                 <strong className="text-zinc-200">browser alert</strong> when your
                 table is ready (keep this tab open or in the background). For a
-                message on your lock screen, add WhatsApp on the join form next
-                time — works best when the restaurant has messaging turned on.
+                message on your lock screen, link Telegram above.
               </p>
             ) : notifyPermission === "denied" ? (
               <p className="text-sm text-zinc-400">
                 Notifications are blocked for this site. Turn them on in your
-                browser settings if you want an alert here, or rely on WhatsApp
-                if you shared your number.
+                browser settings if you want an alert here, or use Telegram above.
               </p>
             ) : (
               <>

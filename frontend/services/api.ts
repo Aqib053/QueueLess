@@ -104,6 +104,7 @@ export type Visit = {
   join_time: string;
   seat_time: string | null;
   table_ready_at: string | null;
+  telegram_linked: boolean;
 };
 
 export type VisitStatus = {
@@ -112,6 +113,8 @@ export type VisitStatus = {
   people_ahead: number;
   eta_minutes: number;
   table_ready_expires_at: string | null;
+  restaurant_name: string | null;
+  telegram_link: string | null;
 };
 
 export type QueueEntry = {

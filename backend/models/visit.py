@@ -3,7 +3,7 @@ import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, func
+from sqlalchemy import BigInteger, DateTime, ForeignKey, Integer, String, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -52,4 +52,10 @@ class Visit(Base):
         DateTime(timezone=True), nullable=True
     )
 
+    telegram_chat_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+
     restaurant: Mapped["Restaurant"] = relationship("Restaurant", back_populates="visits")
+
+    @property
+    def telegram_linked(self) -> bool:
+        return self.telegram_chat_id is not None

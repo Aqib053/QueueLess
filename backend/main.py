@@ -8,12 +8,11 @@ from slowapi.middleware import SlowAPIMiddleware
 
 from core.config import settings
 from core.limiter import limiter
-from db.base import Base
-from db.session import engine
+from db.migrate import ensure_schema
 from models import audit_log as audit_log_model  # noqa: F401
 from models import restaurant as restaurant_model  # noqa: F401
 from models import visit as visit_model  # noqa: F401
-from routes import customer, host, restaurants
+from routes import customer, host, restaurants, telegram
 
 
 def _cors_allow_list(raw: str) -> list[str]:
@@ -37,7 +36,7 @@ def _cors_allow_list(raw: str) -> list[str]:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    Base.metadata.create_all(bind=engine)
+    ensure_schema()
     yield
 
 
@@ -58,6 +57,7 @@ app.add_middleware(
 app.include_router(customer.router)
 app.include_router(host.router)
 app.include_router(restaurants.router)
+app.include_router(telegram.router)
 
 
 @app.get("/health")

@@ -79,12 +79,12 @@ def expire_and_remind(session: Session, restaurant: Restaurant) -> None:
         if (
             v.reminder_sent_at is None
             and now >= remind_at
-            and v.phone
+            and v.telegram_chat_id is not None
         ):
-            notification.send_guest_notification(
-                v.phone,
-                f"Hi {v.name}, your table at {restaurant.name} is almost ready. "
-                f"Please arrive within a few minutes or you may lose your spot.",
+            notification.send_telegram(
+                v.telegram_chat_id,
+                f"⏰ Hi {v.name}, your table at <b>{restaurant.name}</b> is almost "
+                f"expiring — please arrive within a few minutes or you may lose your spot.",
             )
             v.reminder_sent_at = now
 
@@ -119,20 +119,6 @@ def join_queue(
     )
     session.add(visit)
     session.flush()
-
-    if phone:
-        ordered = ordered_waiting_visits(session, restaurant_id)
-        pos = queue_position(ordered, visit)
-        eta = compute_eta_minutes(
-            people_ahead_sum_before(ordered, visit),
-            restaurant.avg_table_time,
-            restaurant.table_count,
-        )
-        notification.send_guest_notification(
-            phone,
-            f"Hi {name}, you're #{pos} at {restaurant.name}. "
-            f"Est. wait ~{eta} min. We'll message you when your table is ready.",
-        )
 
     session.refresh(visit)
     return visit
@@ -186,14 +172,51 @@ def notify_table_ready(session: Session, visit_id: uuid.UUID) -> Visit | None:
     visit.table_ready_at = _now()
     session.flush()
 
-    if visit.phone:
-        notification.send_guest_notification(
-            visit.phone,
-            f"Hi {visit.name}, your table at {restaurant.name} is ready! "
-            f"Please arrive within {settings.table_ready_grace_minutes} minutes.",
-        )
+    notification.send_telegram(
+        visit.telegram_chat_id,
+        f"🍽️ Hi {visit.name}, your table at <b>{restaurant.name}</b> is ready! "
+        f"Please arrive within {settings.table_ready_grace_minutes} minutes.",
+    )
 
     expire_and_remind(session, restaurant)
+    return visit
+
+
+def _status_extras(visit: Visit, restaurant: Restaurant) -> dict:
+    return {
+        "restaurant_name": restaurant.name,
+        "telegram_link": (
+            None
+            if visit.telegram_chat_id is not None
+            else notification.telegram_deep_link(visit.id)
+        ),
+    }
+
+
+def link_telegram(
+    session: Session, visit_id: uuid.UUID, chat_id: int
+) -> Visit | None:
+    """Attach a Telegram chat to a waiting visit and confirm to the guest."""
+    visit = session.get(Visit, visit_id)
+    if visit is None or visit.status != WAITING:
+        return None
+    visit.telegram_chat_id = chat_id
+    session.flush()
+
+    restaurant = visit.restaurant
+    ordered = ordered_waiting_visits(session, visit.restaurant_id)
+    pos = queue_position(ordered, visit)
+    eta = compute_eta_minutes(
+        people_ahead_sum_before(ordered, visit),
+        restaurant.avg_table_time,
+        restaurant.table_count,
+    )
+    notification.send_telegram(
+        chat_id,
+        f"✅ You're on the list at <b>{restaurant.name}</b>, {visit.name}.\n"
+        f"Position <b>#{pos}</b> · est. wait ~{eta} min.\n"
+        f"I'll message you here the moment your table is ready.",
+    )
     return visit
 
 
@@ -217,6 +240,7 @@ def build_status_payload(session: Session, visit_id: uuid.UUID) -> dict | None:
             "people_ahead": 0,
             "eta_minutes": 0,
             "table_ready_expires_at": None,
+            **_status_extras(visit, restaurant),
         }
 
     ahead = people_ahead_sum_before(ordered, visit)
@@ -237,6 +261,7 @@ def build_status_payload(session: Session, visit_id: uuid.UUID) -> dict | None:
         "people_ahead": ahead,
         "eta_minutes": eta,
         "table_ready_expires_at": expires,
+        **_status_extras(visit, restaurant),
     }
 
 

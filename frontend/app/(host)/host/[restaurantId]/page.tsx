@@ -15,7 +15,7 @@ export default async function StaffDashboardPage({ params }: Props) {
             Desk view: guest QR, walk-ins, and the live line. Guests use the
             light check-in app; you manage status here.{" "}
             <strong className="font-medium text-zinc-300">Table ready</strong>{" "}
-            triggers WhatsApp when a number is on file.
+            pings the guest on Telegram if they linked it.
           </p>
         </header>
         <HostDashboard restaurantId={restaurantId} />

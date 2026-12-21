@@ -13,8 +13,8 @@ export default async function GuestJoinPage({ params }: Props) {
         <p className="mx-auto mt-3 max-w-lg text-center text-base leading-relaxed text-zinc-300">
           Add your <strong className="text-zinc-200">name</strong> and{" "}
           <strong className="text-zinc-200">party size</strong>. You will get a
-          live status page right away. Optional: add WhatsApp so the restaurant
-          can alert you when your table is ready.
+          live status page right away. On the next screen you can turn on
+          Telegram alerts so we ping you the moment your table is ready.
         </p>
         <div className="mx-auto mt-8 w-full max-w-md">
           <JoinForm restaurantId={restaurantId} />
