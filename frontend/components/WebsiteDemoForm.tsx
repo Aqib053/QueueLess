@@ -53,14 +53,12 @@ export function WebsiteDemoForm() {
 
   return (
     <form
-      className="rounded-2xl border border-zinc-800/90 bg-zinc-900/70 p-5"
+      className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 sm:p-8"
       onSubmit={submit}
     >
-      <p className="text-sm font-semibold uppercase tracking-[0.2em] text-cyan-200/90">
-        Book Free Demo
-      </p>
-      <p className="mt-2 text-sm text-zinc-300">
-        Share your details and we will contact you shortly.
+      <p className="text-lg font-semibold text-white">Request a demo</p>
+      <p className="mt-1 text-sm text-zinc-400">
+        We reply by email, usually within a day.
       </p>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -70,7 +68,7 @@ export function WebsiteDemoForm() {
             required
             value={form.name}
             onChange={(e) => update("name", e.target.value)}
-            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-zinc-100 outline-none ring-cyan-500/80 focus:ring-2"
+            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-zinc-100 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/30"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm text-zinc-300">
@@ -79,7 +77,7 @@ export function WebsiteDemoForm() {
             required
             value={form.restaurant}
             onChange={(e) => update("restaurant", e.target.value)}
-            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-zinc-100 outline-none ring-cyan-500/80 focus:ring-2"
+            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-zinc-100 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/30"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm text-zinc-300">
@@ -88,7 +86,7 @@ export function WebsiteDemoForm() {
             required
             value={form.city}
             onChange={(e) => update("city", e.target.value)}
-            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-zinc-100 outline-none ring-cyan-500/80 focus:ring-2"
+            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-zinc-100 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/30"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm text-zinc-300">
@@ -97,7 +95,7 @@ export function WebsiteDemoForm() {
             required
             value={form.phone}
             onChange={(e) => update("phone", e.target.value)}
-            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-zinc-100 outline-none ring-cyan-500/80 focus:ring-2"
+            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-zinc-100 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/30"
           />
         </label>
         <label className="sm:col-span-2 flex flex-col gap-1 text-sm text-zinc-300">
@@ -107,7 +105,7 @@ export function WebsiteDemoForm() {
             type="email"
             value={form.email}
             onChange={(e) => update("email", e.target.value)}
-            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-zinc-100 outline-none ring-cyan-500/80 focus:ring-2"
+            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-zinc-100 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/30"
           />
         </label>
         <label className="sm:col-span-2 flex flex-col gap-1 text-sm text-zinc-300">
@@ -116,16 +114,16 @@ export function WebsiteDemoForm() {
             rows={3}
             value={form.message}
             onChange={(e) => update("message", e.target.value)}
-            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-zinc-100 outline-none ring-cyan-500/80 focus:ring-2"
+            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-zinc-100 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/30"
           />
         </label>
       </div>
 
       <button
         type="submit"
-        className="mt-4 w-full rounded-lg bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-cyan-500"
+        className="mt-5 w-full rounded-lg bg-cyan-500 px-4 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-cyan-400"
       >
-        Submit Demo Request
+        Send request
       </button>
     </form>
   );
