@@ -8,7 +8,7 @@ Both apps live in one repo, so create **two Vercel projects** from it.
 - A Telegram bot from [@BotFather](https://t.me/BotFather) → token + username.
 
 ## 1. Backend project
-- Import repo → **Root Directory: `backend`** → Framework preset: *Other*.
+- Import repo → **Root Directory: `backend`**. Vercel auto-detects FastAPI from `main.py` (no `vercel.json` needed — a rewrite to `api/index.py` breaks routing because the function sees `/api/index` as the path).
 - Environment variables:
 
 | Name | Value |
