@@ -3,11 +3,11 @@ import { QueueLessLogo } from "@/components/QueueLessLogo";
 
 export default function StaffSignInPage() {
   return (
-    <main className="host-shell flex min-h-screen items-center px-4 py-8 text-zinc-100">
-      <section className="mx-auto grid w-full max-w-6xl overflow-hidden rounded-[2rem] border border-zinc-800/90 bg-zinc-950/80 shadow-[0_30px_80px_rgba(0,0,0,0.55)] lg:grid-cols-2">
-        <div className="space-y-5 p-6 sm:p-10">
+    <main className="host-shell min-h-screen text-zinc-100">
+      <section className="grid min-h-screen w-full lg:grid-cols-2">
+        <div className="flex flex-col justify-center space-y-6 px-6 py-12 sm:px-12 lg:px-20">
           <QueueLessLogo compact />
-          <p className="max-w-sm text-sm font-medium text-cyan-200 sm:text-base">
+          <p className="max-w-sm text-sm text-zinc-400">
             Staff only. Sign in to manage your waitlist.
           </p>
           <div>
@@ -37,15 +37,13 @@ export default function StaffSignInPage() {
             />
           </div>
         </div>
-        <div className="relative hidden overflow-hidden border-l border-zinc-800/80 bg-[radial-gradient(circle_at_20%_25%,rgba(34,211,238,0.2),transparent_45%),radial-gradient(circle_at_80%_60%,rgba(59,130,246,0.18),transparent_50%),linear-gradient(160deg,#05070f_20%,#0b1226_100%)] p-10 lg:flex lg:flex-col lg:gap-8">
-          <p className="max-w-xs text-xs uppercase tracking-[0.24em] text-cyan-300/80">
-            QueueLess Staff Portal
-          </p>
+        <div className="relative hidden overflow-hidden border-l border-zinc-800/80 bg-[radial-gradient(circle_at_20%_25%,rgba(34,211,238,0.2),transparent_45%),radial-gradient(circle_at_80%_60%,rgba(59,130,246,0.18),transparent_50%),linear-gradient(160deg,#05070f_20%,#0b1226_100%)] p-16 lg:flex lg:flex-col lg:justify-center lg:gap-8">
+          <p className="text-sm font-medium text-cyan-300">Staff portal</p>
           <div className="space-y-3">
-            <h2 className="font-display text-4xl font-semibold leading-tight text-white">
+            <h2 className="text-4xl font-semibold leading-tight tracking-tight text-white">
               Welcome back.
             </h2>
-            <p className="animate-oneliner max-w-sm text-zinc-300">
+            <p className="max-w-sm text-lg text-zinc-300">
               Run the waitlist, walk-ins and table-ready alerts.
             </p>
           </div>

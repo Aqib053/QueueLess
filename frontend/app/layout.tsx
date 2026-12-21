@@ -1,15 +1,10 @@
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
-import { DM_Sans, Fraunces } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 
-const display = Fraunces({
-  variable: "--font-display",
-  subsets: ["latin"],
-});
-
-const sans = DM_Sans({
+const sans = Inter({
   variable: "--font-sans",
   subsets: ["latin"],
 });
@@ -28,9 +23,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body
-        className={`${display.variable} ${sans.variable} min-h-screen font-sans antialiased`}
+        className={`${sans.variable} min-h-screen font-sans antialiased`}
         style={{ fontFamily: "var(--font-sans), system-ui, sans-serif" }}
       >
         <ClerkProvider>
