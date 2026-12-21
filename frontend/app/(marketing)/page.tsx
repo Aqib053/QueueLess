@@ -144,13 +144,13 @@ function DashboardMock() {
 
 function PhoneMock() {
   return (
-    <div className="mx-auto w-[260px] rounded-[2.2rem] border border-zinc-700 bg-zinc-950 p-2.5 shadow-[0_30px_80px_rgba(0,0,0,0.6)]">
-      <div className="rounded-[1.7rem] bg-zinc-900 px-4 pb-5 pt-7">
+    <div className="mx-auto w-[300px] rounded-[2.4rem] border border-zinc-700 bg-zinc-950 p-2.5 shadow-[0_30px_80px_rgba(0,0,0,0.6)]">
+      <div className="rounded-[1.7rem] bg-zinc-900 px-5 pb-6 pt-8">
         <p className="text-center text-[11px] uppercase tracking-widest text-zinc-500">
           Demo Bistro
         </p>
         <p className="mt-3 text-center text-xs text-zinc-400">Your position</p>
-        <p className="text-center text-6xl font-semibold tabular-nums text-cyan-400">#2</p>
+        <p className="text-center text-7xl font-semibold tabular-nums text-cyan-400">#2</p>
         <p className="mt-1 text-center text-sm text-zinc-300">About 12 min</p>
         <div className="mt-5 space-y-2">
           <div className="flex items-center gap-2 text-xs text-zinc-300">
