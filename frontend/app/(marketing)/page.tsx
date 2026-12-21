@@ -203,7 +203,7 @@ export default function LandingPage() {
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-zinc-800/60">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_80%_0%,rgba(34,211,238,0.14),transparent),radial-gradient(ellipse_60%_50%_at_10%_100%,rgba(59,130,246,0.12),transparent)]" />
-        <div className="relative mx-auto grid w-full max-w-7xl items-center gap-14 px-6 py-16 sm:px-10 lg:px-16 lg:grid-cols-[1.05fr_1fr] lg:py-24">
+        <div className="relative mx-auto grid w-full max-w-7xl items-center gap-14 px-6 py-16 sm:px-10 lg:px-16 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.35fr)] lg:py-24">
           <div className="anim-hero">
             <p className="inline-flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900/70 px-3 py-1 text-xs font-medium text-zinc-300">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
@@ -238,9 +238,11 @@ export default function LandingPage() {
               </a>
             </div>
           </div>
-          <div className="anim-hero relative [animation-delay:200ms]">
-            <DashboardMock />
-            <div className="absolute -bottom-12 -left-6 hidden origin-bottom-left scale-[0.8] sm:block lg:-left-24">
+          <div className="anim-hero flex flex-col items-center gap-6 [animation-delay:200ms] xl:flex-row xl:items-end">
+            <div className="w-full min-w-0 flex-1">
+              <DashboardMock />
+            </div>
+            <div className="shrink-0">
               <PhoneMock />
             </div>
           </div>
