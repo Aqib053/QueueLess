@@ -13,8 +13,8 @@ const demoId = process.env.NEXT_PUBLIC_DEMO_RESTAURANT_ID?.trim();
 
 export default function WebsitePage() {
   return (
-    <main className="host-shell min-h-screen px-4 py-8 text-zinc-100">
-      <div className="mx-auto w-full max-w-6xl space-y-6">
+    <main className="host-shell min-h-screen px-4 py-6 text-zinc-100 sm:px-8 lg:px-12">
+      <div className="w-full space-y-6">
         <section className="overflow-hidden rounded-[2rem] border border-zinc-800/90 bg-[radial-gradient(circle_at_75%_15%,rgba(34,211,238,0.16),transparent_35%),radial-gradient(circle_at_90%_85%,rgba(59,130,246,0.15),transparent_40%),linear-gradient(165deg,#04060d_0%,#080d1a_45%,#0a1021_100%)] p-6 shadow-[0_30px_80px_rgba(0,0,0,0.55)] sm:p-10">
           <div className="flex items-center justify-between gap-3">
             <Image
