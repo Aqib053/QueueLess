@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import UTC, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -293,9 +294,9 @@ def build_queue_entries(session: Session, restaurant_id: uuid.UUID) -> list[dict
 def todays_metrics(session: Session, restaurant_id: uuid.UUID) -> dict[str, int]:
     """
     Return basic same-day operational metrics for staff dashboard.
-    `today` is based on the server's local timezone clock.
+    `today` follows `settings.app_timezone`, not the (UTC) server clock.
     """
-    local_now = datetime.now().astimezone()
+    local_now = datetime.now(ZoneInfo(settings.app_timezone))
     local_day_start = local_now.replace(hour=0, minute=0, second=0, microsecond=0)
     local_day_end = local_day_start + timedelta(days=1)
 

@@ -45,6 +45,9 @@ class Settings(BaseSettings):
     # Local dev / tests only. Never enable in production.
     auth_disabled: bool = False
 
+    # IANA zone used for "today" in host metrics (server runs in UTC).
+    app_timezone: str = "Asia/Kolkata"
+
     table_ready_grace_minutes: int = 10
     reminder_before_expiry_minutes: int = 2
 

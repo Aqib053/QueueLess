@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -34,9 +35,19 @@ def _cors_allow_list(raw: str) -> list[str]:
     return list(dict.fromkeys(origins))
 
 
+_schema_ready = False
+
+
+def init_schema_once() -> None:
+    global _schema_ready
+    if not _schema_ready:
+        ensure_schema()
+        _schema_ready = True
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    ensure_schema()
+    init_schema_once()
     yield
 
 
@@ -58,6 +69,17 @@ app.include_router(customer.router)
 app.include_router(host.router)
 app.include_router(restaurants.router)
 app.include_router(telegram.router)
+
+
+@app.middleware("http")
+async def _lazy_schema(request, call_next):
+    # Serverless hosts may skip ASGI lifespan; make sure tables exist on first request.
+    if not _schema_ready and request.url.path != "/health":
+        try:
+            init_schema_once()
+        except Exception:  # noqa: BLE001 - surface via the request itself, retry next time
+            logging.getLogger(__name__).exception("Schema init failed")
+    return await call_next(request)
 
 
 @app.get("/health")
