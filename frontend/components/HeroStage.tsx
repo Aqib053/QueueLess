@@ -34,14 +34,14 @@ export function HeroStage() {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className="relative h-[560px] sm:h-[600px]">
+      <div className="relative h-[470px] sm:h-[500px]">
         <div className={layer(0)} aria-hidden={active !== 0}>
           <div className="w-full">
             <DashboardMock />
           </div>
         </div>
         <div className={layer(1)} aria-hidden={active !== 1}>
-          <div className="origin-center scale-[1.12]">
+          <div className="origin-center scale-[1.05]">
             <PhoneMock />
           </div>
         </div>

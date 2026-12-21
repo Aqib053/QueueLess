@@ -113,21 +113,21 @@ export default function LandingPage() {
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-zinc-800/60">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_80%_0%,rgba(34,211,238,0.14),transparent),radial-gradient(ellipse_60%_50%_at_10%_100%,rgba(59,130,246,0.12),transparent)]" />
-        <div className="relative mx-auto grid w-full max-w-7xl items-center gap-14 px-6 py-16 sm:px-10 lg:px-16 lg:grid-cols-2 lg:py-24">
+        <div className="relative mx-auto grid w-full max-w-7xl items-center gap-10 px-6 py-10 sm:px-10 lg:px-16 lg:grid-cols-2 lg:py-12">
           <div className="anim-hero">
             <p className="inline-flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900/70 px-3 py-1 text-xs font-medium text-zinc-300">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
               Digital waitlist for restaurants
             </p>
-            <h1 className="mt-6 text-4xl font-semibold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
+            <h1 className="mt-5 text-4xl font-semibold leading-[1.1] tracking-tight text-white sm:text-5xl">
               Replace the paper waitlist with a QR code.
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-zinc-300">
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-zinc-300">
               Guests scan at the door, enter their name and party size, and see
               their place in line. Staff run the queue from one screen. When a
               table is ready, the guest gets a Telegram message.
             </p>
-            <div className="mt-9 flex flex-wrap gap-3">
+            <div className="mt-7 flex flex-wrap gap-3">
               {demoId ? (
                 <Link
                   href={`/join/${demoId}`}
