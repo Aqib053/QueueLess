@@ -3,7 +3,7 @@
 Both apps live in one repo, so create **two Vercel projects** from it.
 
 ## 0. Prereqs
-- A Postgres URL (Neon free tier works; use the **pooled** connection string).
+- A Postgres URL — **Supabase** (Project → Connect → *Transaction pooler*, port 6543) or Neon (pooled string). Replace `[YOUR-PASSWORD]` in the string.
 - A Clerk application (staff sign-in).
 - A Telegram bot from [@BotFather](https://t.me/BotFather) → token + username.
 
@@ -13,7 +13,7 @@ Both apps live in one repo, so create **two Vercel projects** from it.
 
 | Name | Value |
 |---|---|
-| `DATABASE_URL` | Neon pooled URL (`postgresql://…` is auto-rewritten to psycopg3) |
+| `DATABASE_URL` | Supabase transaction-pooler URL (`postgresql://…` is auto-rewritten to psycopg3) |
 | `CORS_ORIGINS` | your frontend URL, e.g. `https://queueless.vercel.app` |
 | `CLERK_JWKS_URL` | `https://<clerk-domain>/.well-known/jwks.json` |
 | `CLERK_ISSUER` | `https://<clerk-domain>` |
