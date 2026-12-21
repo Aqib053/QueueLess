@@ -14,14 +14,14 @@ function ReadyBanner({ expiresAt }: { expiresAt: string }) {
   const mm = Math.floor(msLeft / 60000);
   const ss = String(Math.floor((msLeft % 60000) / 1000)).padStart(2, "0");
   return (
-    <div className="mt-4 animate-pulse rounded-xl border border-emerald-500/60 bg-emerald-950/40 px-4 py-4 text-center shadow-[0_0_40px_rgba(16,185,129,0.25)]">
+    <div className="mt-5 animate-pulse rounded-xl border border-emerald-500/60 bg-emerald-950/40 px-4 py-4 text-center shadow-[0_0_40px_rgba(16,185,129,0.25)]">
       <p className="text-2xl font-semibold text-emerald-200">
         🍽️ Your table is ready!
       </p>
       <p className="mt-1 text-base text-emerald-100/90">
         Head to the host stand — we&apos;re holding it for
       </p>
-      <p className="font-display text-4xl font-semibold tabular-nums text-white">
+      <p className="text-4xl font-semibold tabular-nums text-white">
         {mm}:{ss}
       </p>
     </div>
@@ -87,6 +87,20 @@ export function StatusClient({ visitId }: { visitId: string }) {
     prevTableReadyRef.current = readyNow;
   }, [q.data, visitId]);
 
+  useEffect(() => {
+    const v = q.data?.visit;
+    if (!v || v.status === "waiting") return;
+    try {
+      const key = `queueless_guest_join_guard_v1:${v.restaurant_id}`;
+      const raw = localStorage.getItem(key);
+      if (raw && (JSON.parse(raw) as { visitId?: string }).visitId === v.id) {
+        localStorage.removeItem(key);
+      }
+    } catch {
+      /* ignore */
+    }
+  }, [q.data?.visit]);
+
   const cancelM = useMutation({
     mutationFn: () => cancelVisit(visitId),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["status", visitId] }),
@@ -111,68 +125,125 @@ export function StatusClient({ visitId }: { visitId: string }) {
   const { visit, queue_position, eta_minutes, table_ready_expires_at } = q.data;
   const waiting = visit.status === "waiting";
   const readyNow = Boolean(waiting && table_ready_expires_at);
-  const prettyStatus =
-    visit.status === "waiting"
-      ? readyNow
-        ? "table ready"
-        : "waiting"
-      : visit.status === "seated"
-        ? "seated"
-        : visit.status === "cancelled"
-          ? "cancelled"
-          : visit.status === "no_show"
-            ? "no show"
-            : visit.status === "expired"
-              ? "expired"
-              : visit.status.replace("_", " ");
-  const timeline = [
-    { key: "joined", label: "Joined queue", done: true },
-    {
-      key: "waiting",
-      label: readyNow ? "Table ready" : "Waiting",
-      done: waiting || readyNow || visit.status === "seated",
-      active: waiting,
-    },
-    {
-      key: "seated",
-      label: "Seated",
-      done: visit.status === "seated",
-      active: visit.status === "seated",
-    },
-  ];
+  const restaurantName = q.data.restaurant_name ?? "the restaurant";
+
+  // Finished states: a short result card instead of the live queue view.
+  if (!waiting) {
+    const ended = {
+      seated: {
+        tone: "border-emerald-900/60 bg-emerald-950/30 text-emerald-200",
+        icon: "✓",
+        title: "You're seated",
+        body: `Enjoy your meal at ${restaurantName}.`,
+        again: false,
+      },
+      cancelled: {
+        tone: "border-zinc-700 bg-zinc-900 text-zinc-200",
+        icon: "–",
+        title: "You left the line",
+        body: "Your spot has been released. You can join again any time.",
+        again: true,
+      },
+      no_show: {
+        tone: "border-amber-900/60 bg-amber-950/30 text-amber-200",
+        icon: "!",
+        title: "Your spot was released",
+        body: "The host marked you as not arrived. You can join again.",
+        again: true,
+      },
+      expired: {
+        tone: "border-amber-900/60 bg-amber-950/30 text-amber-200",
+        icon: "!",
+        title: "Your table hold ran out",
+        body: "The table was held for 10 minutes and you did not arrive. You can join again.",
+        again: true,
+      },
+    }[visit.status] ?? {
+      tone: "border-zinc-700 bg-zinc-900 text-zinc-200",
+      icon: "–",
+      title: "This visit has ended",
+      body: "You can join the waitlist again.",
+      again: true,
+    };
+    return (
+      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-8 text-center shadow-xl shadow-black/30">
+        <span
+          className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full border text-2xl ${ended.tone}`}
+          aria-hidden
+        >
+          {ended.icon}
+        </span>
+        <h2 className="mt-5 text-2xl font-semibold text-white">{ended.title}</h2>
+        <p className="mt-2 text-zinc-400">{ended.body}</p>
+        <p className="mt-6 text-sm text-zinc-500">
+          {visit.name} · party of {visit.party_size} · {restaurantName}
+        </p>
+        {ended.again ? (
+          <a
+            href={`/join/${visit.restaurant_id}`}
+            className="mt-6 inline-flex w-full items-center justify-center rounded-lg bg-cyan-500 px-4 py-3.5 text-base font-semibold text-zinc-950 transition hover:bg-cyan-400"
+          >
+            Join the waitlist again
+          </a>
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
-      <div className="card-surface bg-zinc-900/80 p-6 text-zinc-100 shadow-lg shadow-black/25">
-        <p className="text-base text-zinc-300">Party</p>
-        <p className="text-xl font-medium text-zinc-100">
-          {visit.name} · {visit.party_size}{" "}
-          {visit.party_size === 1 ? "guest" : "guests"}
-        </p>
-        <p className="mt-4 text-base text-zinc-300">Status</p>
-        <p className="text-xl capitalize text-zinc-100">
-          {prettyStatus}
-        </p>
-        {q.isFetching && !q.isLoading ? (
-          <p className="mt-1 text-sm text-zinc-400">Refreshing…</p>
-        ) : (
-          <p className="mt-1 text-sm text-zinc-400">
-            This page auto-refreshes while you wait.
-          </p>
-        )}
+      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 shadow-xl shadow-black/30">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-sm text-zinc-500">{restaurantName}</p>
+            <p className="truncate text-xl font-semibold text-white">{visit.name}</p>
+            <p className="text-sm text-zinc-400">Party of {visit.party_size}</p>
+          </div>
+          <span
+            className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium ${
+              readyNow
+                ? "border-emerald-700/60 bg-emerald-950/50 text-emerald-300"
+                : "border-cyan-800/60 bg-cyan-950/40 text-cyan-300"
+            }`}
+          >
+            {readyNow ? "Table ready" : "Waiting"}
+          </span>
+        </div>
 
-        {waiting && q.data.telegram_link ? (
-          <div className="mt-4 rounded-lg border border-sky-800/70 bg-sky-950/30 px-3 py-3">
+        {readyNow && table_ready_expires_at ? (
+          <ReadyBanner expiresAt={table_ready_expires_at} />
+        ) : (
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 px-4 py-4 text-center">
+              <p className="text-xs uppercase tracking-wider text-zinc-500">Position</p>
+              <p className="mt-1 text-5xl font-semibold tabular-nums text-cyan-400">
+                #{queue_position}
+              </p>
+            </div>
+            <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 px-4 py-4 text-center">
+              <p className="text-xs uppercase tracking-wider text-zinc-500">Est. wait</p>
+              <p className="mt-1 text-5xl font-semibold tabular-nums text-white">
+                {eta_minutes}
+                <span className="ml-1 text-lg font-medium text-zinc-400">min</span>
+              </p>
+            </div>
+          </div>
+        )}
+        <p className="mt-3 text-center text-xs text-zinc-500">
+          {q.isFetching && !q.isLoading ? "Refreshing…" : "Updates automatically"}
+        </p>
+
+        {q.data.telegram_link ? (
+          <div className="mt-4 rounded-xl border border-sky-800/70 bg-sky-950/30 p-4">
             <p className="text-sm text-sky-100">
-              Get a Telegram message when your table at{" "}
-              {q.data.restaurant_name ?? "the restaurant"} is ready, even with
-              your phone locked.
+              Get a Telegram message when your table at {restaurantName} is
+              ready, even with your phone locked.
             </p>
             <a
               href={q.data.telegram_link}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-sky-600 px-4 py-2.5 text-base font-semibold text-white shadow hover:bg-sky-500"
+              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-sky-600 px-4 py-3 text-base font-semibold text-white shadow hover:bg-sky-500"
             >
               <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden>
                 <path d="M9.78 15.28 9.6 19.4c.4 0 .57-.17.78-.38l1.87-1.8 3.88 2.84c.71.39 1.22.19 1.41-.66l2.55-11.96c.23-1.06-.38-1.47-1.08-1.21L3.04 12.1c-1.03.4-1.01.97-.18 1.23l3.83 1.19 8.9-5.6c.42-.27.8-.12.49.15" />
@@ -180,40 +251,32 @@ export function StatusClient({ visitId }: { visitId: string }) {
               Get Telegram alerts
             </a>
           </div>
-        ) : null}
-        {waiting && visit.telegram_linked ? (
-          <p className="mt-4 rounded-lg border border-sky-800/70 bg-sky-950/30 px-3 py-2.5 text-sm text-sky-100">
-            ✓ Telegram connected — we&apos;ll message you when your table is
-            ready.
+        ) : visit.telegram_linked ? (
+          <p className="mt-4 rounded-xl border border-sky-800/70 bg-sky-950/30 px-4 py-3 text-sm text-sky-100">
+            ✓ Telegram connected. We&apos;ll message you when your table is ready.
           </p>
         ) : null}
 
-        {waiting &&
-        !readyNow &&
-        notifyPermission !== null &&
-        notifyPermission !== "unsupported" ? (
-          <div className="mt-4 rounded-lg border border-zinc-700 bg-zinc-950/60 px-3 py-3">
+        {!readyNow && notifyPermission !== null && notifyPermission !== "unsupported" ? (
+          <div className="mt-3 rounded-xl border border-zinc-800 bg-zinc-950/50 p-4">
             {notifyPermission === "granted" ? (
-              <p className="text-sm text-zinc-300">
-                You&apos;ll get a{" "}
-                <strong className="text-zinc-200">browser alert</strong> when your
-                table is ready (keep this tab open or in the background). For a
-                message on your lock screen, link Telegram above.
+              <p className="text-sm text-zinc-400">
+                Browser alerts are on. Keep this tab open in the background.
               </p>
             ) : notifyPermission === "denied" ? (
               <p className="text-sm text-zinc-400">
-                Notifications are blocked for this site. Turn them on in your
-                browser settings if you want an alert here, or use Telegram above.
+                Browser alerts are blocked for this site. Allow them in your
+                browser settings, or use Telegram above.
               </p>
             ) : (
               <>
-                <p className="text-sm text-zinc-300">
-                  Get an alert when your table is ready (even if you switch apps
-                  — not if the browser is fully closed).
+                <p className="text-sm text-zinc-400">
+                  Get a browser alert when your table is ready. It works while
+                  this tab is open, even in the background.
                 </p>
                 <button
                   type="button"
-                  className="mt-2 rounded-lg bg-cyan-700 px-3 py-2 text-sm font-medium text-white hover:bg-cyan-600"
+                  className="mt-3 rounded-lg border border-zinc-600 px-3 py-2 text-sm font-medium text-zinc-100 hover:bg-zinc-800"
                   onClick={() => {
                     if (typeof Notification === "undefined") return;
                     Notification.requestPermission().then((p) =>
@@ -221,85 +284,26 @@ export function StatusClient({ visitId }: { visitId: string }) {
                     );
                   }}
                 >
-                  Allow table-ready alerts
+                  Allow browser alerts
                 </button>
               </>
             )}
           </div>
         ) : null}
-
-        {waiting ? (
-          <>
-            <p className="mt-4 text-base text-zinc-300">Position</p>
-            <p className="font-display text-4xl font-semibold text-cyan-700">
-              #{queue_position}
-            </p>
-            <p className="mt-2 text-base text-zinc-300">Estimated wait</p>
-            <p className="text-2xl font-medium text-zinc-100">
-              ~{eta_minutes} min
-            </p>
-            {table_ready_expires_at ? (
-              <ReadyBanner expiresAt={table_ready_expires_at} />
-            ) : null}
-          </>
-        ) : null}
-
-        {!waiting && visit.status === "seated" ? (
-          <p className="mt-4 rounded-lg border border-emerald-900/50 bg-emerald-950/30 px-3 py-2.5 text-base text-emerald-200">
-            Enjoy your meal. You are marked as seated.
-          </p>
-        ) : null}
-        {!waiting && visit.status === "cancelled" ? (
-          <p className="mt-4 rounded-lg border border-zinc-800 bg-zinc-950/70 px-3 py-2.5 text-base text-zinc-300">
-            You left the line. If plans changed, ask staff to re-add you.
-          </p>
-        ) : null}
-        {!waiting && (visit.status === "no_show" || visit.status === "expired") ? (
-          <p className="mt-4 rounded-lg border border-cyan-900/60 bg-cyan-950/30 px-3 py-2.5 text-base text-cyan-200">
-            This waitlist entry is no longer active. Please speak to staff to
-            join again.
-          </p>
-        ) : null}
-        <div className="mt-5 border-t border-zinc-800 pt-4">
-          <p className="text-sm font-medium uppercase tracking-wide text-zinc-400">
-            Progress
-          </p>
-          <ol className="mt-3 space-y-2">
-            {timeline.map((step) => (
-              <li key={step.key} className="flex items-center gap-2 text-base">
-                <span
-                  className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-sm ${
-                    step.done
-                      ? "bg-emerald-950/50 text-emerald-300"
-                      : "bg-zinc-800 text-zinc-500"
-                  }`}
-                  aria-hidden
-                >
-                  {step.done ? "✓" : "•"}
-                </span>
-                <span
-                  className={
-                    step.active ? "font-medium text-zinc-100" : "text-zinc-400"
-                  }
-                >
-                  {step.label}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </div>
       </div>
 
-      {waiting ? (
-        <button
-          type="button"
-          onClick={() => cancelM.mutate()}
-          disabled={cancelM.isPending}
-          className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-3 text-base text-zinc-100 shadow-sm hover:bg-zinc-800 disabled:opacity-50"
-        >
-          {cancelM.isPending ? "Cancelling…" : "Leave the line"}
-        </button>
-      ) : null}
+      <button
+        type="button"
+        onClick={() => {
+          if (window.confirm("Leave the line? Your spot will be released.")) {
+            cancelM.mutate();
+          }
+        }}
+        disabled={cancelM.isPending}
+        className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-3.5 text-base text-zinc-200 hover:bg-zinc-800 disabled:opacity-50"
+      >
+        {cancelM.isPending ? "Leaving…" : "Leave the line"}
+      </button>
     </div>
   );
 }

@@ -70,8 +70,8 @@ export function StaffVenueQr({
       ) : (
         <>
           {showLocalhostBanner ? (
-            <div className="w-full max-w-md rounded-lg border border-cyan-800/70 bg-cyan-950/30 px-3 py-3 text-left text-sm text-cyan-100/90">
-              <p className="font-medium text-cyan-200">Use Network URL for phones</p>
+            <details className="group w-full rounded-lg border border-cyan-800/70 bg-cyan-950/30 px-3 py-3 text-left text-sm text-cyan-100/90">
+              <summary className="cursor-pointer list-none font-medium text-cyan-200">Testing on a phone? Set a network URL</summary>
               <p className="mt-1 text-xs text-cyan-100/80">
                 If you are on localhost, paste your LAN URL here (example:
                 <code className="ml-1 rounded bg-black/30 px-1">http://192.168.x.x:3000</code>).
@@ -92,7 +92,7 @@ export function StaffVenueQr({
                   Apply to QR
                 </button>
               </div>
-            </div>
+            </details>
           ) : null}
 
           <JoinQrCode

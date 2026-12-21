@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { getRestaurant, joinQueue } from "@/services/api";
+import { getRestaurant, getVisitStatus, joinQueue } from "@/services/api";
 
 const DEFAULT_JOIN_LOCK_MINUTES = 120;
 const joinLockMinutes =
@@ -20,6 +20,7 @@ export function JoinForm({ restaurantId }: { restaurantId: string }) {
   const joinGuardKey = `queueless_guest_join_guard_v1:${restaurantId}`;
   const [restaurantName, setRestaurantName] = useState<string | null>(null);
   const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
   const [partySize, setPartySize] = useState(2);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -96,6 +97,29 @@ export function JoinForm({ restaurantId }: { restaurantId: string }) {
     setJoinGuard(null);
   }, [joinGuard, joinGuardKey, nowMs]);
 
+  // The lock only applies while the earlier visit is still waiting.
+  const guardVisitId = joinGuard?.visitId;
+  useEffect(() => {
+    if (!guardVisitId) return;
+    let cancelled = false;
+    getVisitStatus(guardVisitId)
+      .then((st) => {
+        if (cancelled || st.visit.status === "waiting") return;
+        localStorage.removeItem(joinGuardKey);
+        setJoinGuard(null);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        if (err instanceof Error && /not found/i.test(err.message)) {
+          localStorage.removeItem(joinGuardKey);
+          setJoinGuard(null);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [guardVisitId, joinGuardKey]);
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (joinGuard && nowMs < joinGuard.lockedUntilMs) {
@@ -113,6 +137,7 @@ export function JoinForm({ restaurantId }: { restaurantId: string }) {
         restaurant_id: restaurantId,
         name,
         party_size: partySize,
+        phone: phone.trim() || undefined,
       });
       try {
         const guard: JoinGuard = {
@@ -133,36 +158,26 @@ export function JoinForm({ restaurantId }: { restaurantId: string }) {
   }
 
   return (
-    <div className="card-surface bg-zinc-900/80 p-6 text-zinc-100 shadow-lg shadow-black/25">
-      {restaurantName ? (
-        <p className="text-base text-zinc-300">
-          You are joining{" "}
-          <strong className="text-zinc-100">{restaurantName}</strong>
-        </p>
-      ) : (
-        <p className="text-base text-zinc-300">Restaurant lookup…</p>
-      )}
+    <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 text-zinc-100 shadow-xl shadow-black/30">
+      <p className="text-xs uppercase tracking-wider text-zinc-500">Joining</p>
+      <p className="mt-0.5 text-xl font-semibold text-white">
+        {restaurantName ?? "Loading…"}
+      </p>
       {isLocked && joinGuard ? (
-        <div className="mt-4 space-y-3 rounded-lg border border-cyan-900/60 bg-cyan-950/40 p-4">
-          <p className="text-base font-medium text-cyan-200">
-            This device has already submitted this form.
+        <div className="mt-5 space-y-4 rounded-xl border border-cyan-900/60 bg-cyan-950/30 p-5">
+          <p className="text-lg font-semibold text-cyan-100">
+            You&apos;re already in line
           </p>
-          <p className="text-base text-cyan-100/90">
-            You can fill the form again after{" "}
-            <strong>
-              {new Date(joinGuard.lockedUntilMs).toLocaleTimeString([], {
-                hour: "numeric",
-                minute: "2-digit",
-              })}
-            </strong>
-            .
+          <p className="text-sm text-cyan-100/80">
+            This phone joined the waitlist earlier. Open your status page to
+            see your position or leave the line.
           </p>
           <button
             type="button"
-            className="rounded-lg bg-cyan-700 px-3 py-2.5 text-base font-medium text-white hover:bg-cyan-600"
+            className="w-full rounded-lg bg-cyan-500 px-4 py-3.5 text-base font-semibold text-zinc-950 hover:bg-cyan-400"
             onClick={() => router.push(`/status/${joinGuard.visitId}`)}
           >
-            View your queue status
+            View my place in line
           </button>
         </div>
       ) : (
@@ -171,35 +186,62 @@ export function JoinForm({ restaurantId }: { restaurantId: string }) {
           <span className="text-zinc-300">Name</span>
           <input
             required
-            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-base text-zinc-100 outline-none ring-cyan-600 focus:ring-2"
+            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-3 text-base text-zinc-100 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/30"
             value={name}
             onChange={(e) => setName(e.target.value)}
             autoComplete="name"
           />
         </label>
         <label className="flex flex-col gap-1.5 text-base">
-          <span className="text-zinc-300">Party size</span>
+          <span className="text-zinc-300">
+            Phone number <span className="text-zinc-500">(optional)</span>
+          </span>
           <input
-            type="number"
-            min={1}
-            max={50}
-            required
-            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-base text-zinc-100 outline-none ring-cyan-600 focus:ring-2"
-            value={partySize}
-            onChange={(e) => setPartySize(Number(e.target.value))}
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="+91 98765 43210"
+            maxLength={32}
+            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-3 text-base text-zinc-100 outline-none transition placeholder:text-zinc-600 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/30"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
           />
         </label>
+        <div className="flex flex-col gap-1.5 text-base">
+          <span className="text-zinc-300">Party size</span>
+          <div className="flex items-center justify-between rounded-lg border border-zinc-700 bg-zinc-950 p-1.5">
+            <button
+              type="button"
+              aria-label="Fewer guests"
+              onClick={() => setPartySize((n) => Math.max(1, n - 1))}
+              className="h-11 w-11 rounded-md text-2xl text-zinc-200 hover:bg-zinc-800"
+            >
+              −
+            </button>
+            <span className="text-xl font-semibold tabular-nums text-white">
+              {partySize}
+            </span>
+            <button
+              type="button"
+              aria-label="More guests"
+              onClick={() => setPartySize((n) => Math.min(50, n + 1))}
+              className="h-11 w-11 rounded-md text-2xl text-zinc-200 hover:bg-zinc-800"
+            >
+              +
+            </button>
+          </div>
+        </div>
         {error ? (
           <p className="text-base text-rose-300">{error}</p>
         ) : null}
-        <p className="rounded-lg border border-zinc-800 bg-zinc-950/70 px-3 py-2.5 text-sm leading-relaxed text-zinc-300">
-          By joining, you agree to receive waitlist updates for this visit. You
-          can leave the line anytime on the next screen.
+        <p className="text-xs leading-relaxed text-zinc-500">
+          We use your name and number only for this visit. You can leave the line from the
+          next screen.
         </p>
         <button
           type="submit"
           disabled={loading}
-          className="rounded-lg bg-cyan-700 px-4 py-3 text-base font-medium text-white hover:bg-cyan-600 disabled:opacity-50"
+          className="rounded-lg bg-cyan-500 px-4 py-3.5 text-base font-semibold text-zinc-950 transition hover:bg-cyan-400 disabled:opacity-50"
         >
           {loading ? "Joining…" : "Join queue"}
         </button>

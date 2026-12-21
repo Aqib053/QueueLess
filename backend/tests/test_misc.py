@@ -19,3 +19,14 @@ def test_health_and_metrics_zone(client):
     r = client.post("/api/restaurants", json={"name": "Z"}).json()
     m = client.get(f"/api/metrics/{r['id']}").json()
     assert m["joined_today"] == 0
+
+
+def test_update_restaurant_settings(client):
+    r = client.post("/api/restaurants", json={"name": "Old", "avg_table_time": 45}).json()
+    u = client.patch(f"/api/restaurants/{r['id']}", json={"name": "New name", "avg_table_time": 30, "location": "Pune"})
+    assert u.status_code == 200
+    body = u.json()
+    assert body["name"] == "New name" and body["avg_table_time"] == 30 and body["location"] == "Pune"
+    # untouched fields survive; bad values rejected
+    assert body["table_count"] == r["table_count"]
+    assert client.patch(f"/api/restaurants/{r['id']}", json={"avg_table_time": 1}).status_code == 422

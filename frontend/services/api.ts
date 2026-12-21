@@ -172,6 +172,16 @@ export function getMyRestaurants() {
   return apiFetch<Restaurant[]>("/api/my-restaurants");
 }
 
+export function updateRestaurant(
+  id: string,
+  body: { name?: string; location?: string; avg_table_time?: number; table_count?: number }
+) {
+  return apiFetch<Restaurant>(`/api/restaurants/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(body),
+  });
+}
+
 export function getRestaurant(id: string) {
   return apiFetch<Restaurant>(`/api/restaurants/${id}`);
 }

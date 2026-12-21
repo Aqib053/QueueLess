@@ -5,12 +5,14 @@ import { useUser } from "@clerk/nextjs";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { StaffVenueQr } from "@/components/StaffVenueQr";
+import { VenueSettings } from "@/components/VenueSettings";
 import {
   addWalkIn,
   getAuditLogs,
   getQueue,
   getHostMetrics,
   getRestaurant,
+  type Restaurant,
   markNoShow,
   notifyTableReady,
   type QueueEntry,
@@ -24,7 +26,12 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
   const qc = useQueryClient();
   const { user } = useUser();
   const actorId = user?.id || undefined;
-  const [restaurantName, setRestaurantName] = useState<string | null>(null);
+  const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
+  const restaurantName = restaurant?.name ?? null;
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  type Tab = "queue" | "add" | "qr" | "log";
+  const [tab, setTab] = useState<Tab>("queue");
+  const vis = (t: Tab) => (tab === t ? "" : "hidden lg:block");
   const [wName, setWName] = useState("");
   const [wPhone, setWPhone] = useState("");
   const [wParty, setWParty] = useState(2);
@@ -99,9 +106,9 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
     (async () => {
       try {
         const r = await getRestaurant(restaurantId);
-        if (!c) setRestaurantName(r.name);
+        if (!c) setRestaurant(r);
       } catch {
-        if (!c) setRestaurantName(null);
+        if (!c) setRestaurant(null);
       }
     })();
     return () => {
@@ -359,95 +366,83 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-zinc-800/90 bg-zinc-900/60 p-6 shadow-lg shadow-black/20">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
-            <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">
-              Venue
-            </p>
-            <h2 className="mt-1 font-display text-xl font-semibold text-white">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="truncate text-2xl font-semibold tracking-tight text-white sm:text-3xl">
               {restaurantName ?? "Restaurant"}
-            </h2>
-            <p className="mt-1 truncate font-mono text-xs text-zinc-500">
-              {restaurantId}
-            </p>
+            </h1>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-900/60 bg-emerald-950/40 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+              Live
+            </span>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {queueQ.isFetching && !queueQ.isLoading ? (
-              <span className="rounded-full bg-zinc-800 px-2.5 py-1 text-xs text-zinc-400">
-                Syncing…
-              </span>
-            ) : null}
-            <button
-              type="button"
-              onClick={requestDesktopAlerts}
-              className="rounded-lg border border-zinc-600 bg-zinc-950/50 px-3 py-2 text-xs font-medium text-zinc-200 hover:border-zinc-500 hover:bg-zinc-800/50"
-            >
-              Desktop alerts
-            </button>
-            <button
-              type="button"
-              onClick={downloadTodayCsv}
-              className="rounded-lg border border-zinc-600 bg-zinc-950/50 px-3 py-2 text-xs font-medium text-zinc-200 hover:border-zinc-500 hover:bg-zinc-800/50"
-            >
-              Export today CSV
-            </button>
-          </div>
+          <p className="mt-1 text-sm text-zinc-500">
+            {queueQ.isError
+              ? "Could not load the queue"
+              : waiting === 0
+                ? "No one is waiting"
+                : `${waiting} ${waiting === 1 ? "party" : "parties"} waiting`}
+            {queueQ.isFetching && !queueQ.isLoading ? " · syncing" : ""}
+          </p>
         </div>
-        <p className="mt-4 text-xs leading-relaxed text-zinc-500">
-          Queue refreshes every ~2.5s. Use{" "}
-          <strong className="text-zinc-400">Table ready</strong> to ping the guest on Telegram
-          (when the guest has linked Telegram).{" "}
-          <strong className="text-zinc-400">Seat</strong> when they sit;{" "}
-          <strong className="text-zinc-400">No-show</strong> if they do not arrive.
-        </p>
-
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 px-4 py-3">
-            <p className="text-xs font-medium text-zinc-500">Waiting parties</p>
-            <p className="mt-1 font-display text-2xl font-semibold tabular-nums text-white">
-              {queueQ.isLoading ? "—" : waiting}
-            </p>
-          </div>
-          <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 px-4 py-3">
-            <p className="text-xs font-medium text-zinc-500">Guests (covers)</p>
-            <p className="mt-1 font-display text-2xl font-semibold tabular-nums text-white">
-              {queueQ.isLoading ? "—" : partyTotal}
-            </p>
-          </div>
-          <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 px-4 py-3">
-            <p className="text-xs font-medium text-zinc-500">Handled today</p>
-            <p className="mt-1 font-display text-2xl font-semibold tabular-nums text-white">
-              {metricsQ.isLoading ? "—" : (metricsQ.data?.handled_today ?? 0)}
-            </p>
-            <p className="mt-1 text-[11px] text-zinc-500">
-              {metricsQ.isLoading
-                ? "Calculating..."
-                : `${metricsQ.data?.seated_today ?? 0} seated · ${metricsQ.data?.dropped_today ?? 0} dropped`}
-            </p>
-          </div>
-          <div className="col-span-2 rounded-xl border border-cyan-900/40 bg-cyan-950/20 px-4 py-3 sm:col-span-1">
-            <p className="text-xs font-medium text-cyan-200/80">Status</p>
-            <p className="mt-1 text-sm text-cyan-100/90">
-              {queueQ.isError
-                ? "Could not load queue"
-                : waiting === 0
-                  ? "Floor clear — no wait"
-                  : `${waiting} part${waiting === 1 ? "y" : "ies"} in line`}
-            </p>
-          </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSettingsOpen(true)}
+            className="rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2.5 text-sm font-medium text-zinc-200 transition hover:bg-zinc-800"
+          >
+            Settings
+          </button>
+          <button
+            type="button"
+            onClick={requestDesktopAlerts}
+            className="rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2.5 text-sm font-medium text-zinc-200 transition hover:bg-zinc-800"
+          >
+            Desktop alerts
+          </button>
+          <button
+            type="button"
+            onClick={downloadTodayCsv}
+            className="rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2.5 text-sm font-medium text-zinc-200 transition hover:bg-zinc-800"
+          >
+            Export CSV
+          </button>
         </div>
-      </section>
+      </header>
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {[
+          { label: "Parties waiting", value: waiting, loading: queueQ.isLoading, accent: true },
+          { label: "Guests waiting", value: partyTotal, loading: queueQ.isLoading },
+          { label: "Seated today", value: metricsQ.data?.seated_today ?? 0, loading: metricsQ.isLoading },
+          { label: "Dropped today", value: metricsQ.data?.dropped_today ?? 0, loading: metricsQ.isLoading },
+        ].map((k) => (
+          <div
+            key={k.label}
+            className={`rounded-xl border px-5 py-4 ${
+              k.accent
+                ? "border-cyan-900/60 bg-cyan-950/20"
+                : "border-zinc-800 bg-zinc-900/50"
+            }`}
+          >
+            <p className="text-sm text-zinc-400">{k.label}</p>
+            <p className="mt-1 text-3xl font-semibold tabular-nums text-white">
+              {k.loading ? "—" : k.value}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="space-y-6">
-      <section className="overflow-hidden rounded-2xl border border-zinc-800/90 bg-zinc-900/60 shadow-lg shadow-black/20">
+      <section className={`overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/50 ${vis("queue")}`}>
         <div className="border-b border-zinc-800/80 px-6 py-4">
-          <h3 className="font-display text-sm font-semibold uppercase tracking-wide text-zinc-400">
+          <h3 className="text-base font-semibold text-white">
             Live queue
           </h3>
           <p className="mt-1 text-xs text-zinc-500">
-            New check-ins from QR appear automatically
+            New QR check-ins appear here. Table ready messages the guest on Telegram, Seat closes the entry.
           </p>
           <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
             <input
@@ -565,7 +560,7 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                   <div className="flex gap-4">
                     <div
-                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl font-display text-lg font-semibold tabular-nums ${
+                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-lg font-semibold tabular-nums ${
                         row.queue_position === 1
                           ? "bg-cyan-600 text-white"
                           : "bg-zinc-800 text-zinc-200"
@@ -594,9 +589,9 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
                       </p>
                     </div>
                   </div>
-                  <div className="flex flex-wrap gap-2 lg:justify-end">
+                  <div className="grid grid-cols-3 gap-2 lg:flex lg:flex-wrap lg:justify-end">
                     {acting?.visitId === row.visit.id ? (
-                      <span className="rounded-lg border border-zinc-700 bg-zinc-950/40 px-3 py-2 text-xs font-medium uppercase tracking-wide text-zinc-400">
+                      <span className="col-span-3 rounded-lg border border-zinc-700 bg-zinc-950/40 px-3 py-2 text-center text-xs font-medium uppercase tracking-wide text-zinc-400">
                         {acting.action === "notify"
                           ? "Notifying..."
                           : acting.action === "seat"
@@ -608,7 +603,7 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
                     ) : null}
                     <button
                       type="button"
-                      className="rounded-lg border border-zinc-600 bg-zinc-950/40 px-3 py-2 text-sm font-medium text-zinc-200 hover:bg-zinc-800"
+                      className="min-h-[44px] rounded-lg border border-zinc-600 bg-zinc-950/40 px-3 py-2 text-sm font-medium text-zinc-200 hover:bg-zinc-800"
                       onClick={() =>
                         notifyM.mutate({ id: row.visit.id, guest: row.visit.name })
                       }
@@ -618,7 +613,7 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
                     </button>
                     <button
                       type="button"
-                      className="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-500"
+                      className="min-h-[44px] rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-500"
                       onClick={() =>
                         seatM.mutate({ id: row.visit.id, guest: row.visit.name })
                       }
@@ -628,16 +623,8 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
                     </button>
                     <button
                       type="button"
-                      className="rounded-lg border border-rose-900/50 bg-rose-950/30 px-3 py-2 text-sm font-medium text-rose-200/90 hover:bg-rose-950/50"
+                      className="min-h-[44px] rounded-lg border border-rose-900/50 bg-rose-950/30 px-3 py-2 text-sm font-medium text-rose-200/90 hover:bg-rose-950/50"
                       onClick={() => {
-                        if (
-                          typeof window !== "undefined" &&
-                          !window.confirm(
-                            `Mark ${row.visit.name} as no-show? This removes them from the active queue.`
-                          )
-                        ) {
-                          return;
-                        }
                         scheduleNoShow(row);
                       }}
                       disabled={Boolean(acting)}
@@ -655,85 +642,10 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
           })()
         )}
       </section>
-        </div>
-        <div className="space-y-6">
-      <section className="rounded-2xl border border-cyan-900/40 bg-zinc-900/70 p-6 shadow-lg shadow-black/20">
-        <h3 className="font-display text-sm font-semibold uppercase tracking-wide text-cyan-200/90">
-          Add walk-in
-        </h3>
-        <p className="mt-1 text-xs text-zinc-400">
-          Quick add for guests who arrive directly at the desk.
-        </p>
-        <form
-          className="mt-4 grid gap-4 sm:grid-cols-12"
-          onSubmit={(e) => {
-            e.preventDefault();
-            walkInM.mutate();
-          }}
-        >
-          <label className="flex flex-col gap-1.5 text-sm sm:col-span-4">
-            <span className="text-zinc-500">Name</span>
-            <input
-              required
-              placeholder="Guest name"
-              className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-zinc-100 outline-none ring-cyan-500/80 focus:ring-2"
-              value={wName}
-              onChange={(e) => setWName(e.target.value)}
-            />
-          </label>
-          <label className="flex flex-col gap-1.5 text-sm sm:col-span-4">
-            <span className="text-zinc-500">Phone (optional)</span>
-            <input
-              type="tel"
-              placeholder="+1…"
-              className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-zinc-100 outline-none ring-cyan-500/80 focus:ring-2"
-              value={wPhone}
-              onChange={(e) => setWPhone(e.target.value)}
-            />
-          </label>
-          <label className="flex flex-col gap-1.5 text-sm sm:col-span-2">
-            <span className="text-zinc-500">Party</span>
-            <input
-              type="number"
-              min={1}
-              max={50}
-              className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-zinc-100 outline-none ring-cyan-500/80 focus:ring-2"
-              value={wParty}
-              onChange={(e) => setWParty(Number(e.target.value))}
-            />
-          </label>
-          <div className="flex items-end sm:col-span-2">
-            <button
-              type="submit"
-              disabled={walkInM.isPending}
-              className="w-full rounded-lg bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-cyan-900/30 hover:bg-cyan-500 disabled:opacity-50"
-            >
-              {walkInM.isPending ? "Adding…" : "Add to queue"}
-            </button>
-          </div>
-        </form>
-        <button
-          type="button"
-          onClick={() => demoGuestsM.mutate()}
-          disabled={demoGuestsM.isPending}
-          className="mt-4 rounded-lg border border-dashed border-zinc-700 px-3 py-2 text-xs font-medium text-zinc-400 hover:border-cyan-600 hover:text-cyan-300 disabled:opacity-50"
-        >
-          {demoGuestsM.isPending ? "Adding…" : "＋ Fill with 3 demo guests"}
-        </button>
-      </section>
 
-      <section className="rounded-2xl border border-zinc-800/90 bg-zinc-900/60 p-6 shadow-lg shadow-black/20">
-        <h3 className="font-display text-sm font-semibold uppercase tracking-wide text-zinc-400">
-          Guest QR
-        </h3>
-        <div className="mt-4 border-t border-zinc-800/80 pt-6">
-          <StaffVenueQr restaurantId={restaurantId} />
-        </div>
-      </section>
-
-      <section className="rounded-2xl border border-zinc-800/90 bg-zinc-900/60 p-6 shadow-lg shadow-black/20">
-        <h3 className="font-display text-sm font-semibold uppercase tracking-wide text-zinc-400">
-          Server audit log
+      <section className={`rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 sm:p-6 ${vis("log")}`}>
+        <h3 className="text-base font-semibold text-white">
+          Activity log
         </h3>
         <p className="mt-1 text-xs text-zinc-500">
           Last 50 staff actions.
@@ -772,7 +684,128 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
         </div>
       </section>
         </div>
+        <div className="space-y-6 xl:sticky xl:top-24">
+      <section className={`rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 sm:p-6 ${vis("add")}`}>
+        <h3 className="text-base font-semibold text-white">
+          Add walk-in
+        </h3>
+        <p className="mt-1 text-xs text-zinc-400">
+          Quick add for guests who arrive directly at the desk.
+        </p>
+        <form
+          className="mt-4 grid gap-4 grid-cols-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            walkInM.mutate();
+          }}
+        >
+          <label className="flex flex-col gap-1.5 text-sm col-span-2">
+            <span className="text-zinc-500">Name</span>
+            <input
+              required
+              placeholder="Guest name"
+              className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-zinc-100 outline-none ring-cyan-500/80 focus:ring-2"
+              value={wName}
+              onChange={(e) => setWName(e.target.value)}
+            />
+          </label>
+          <label className="flex flex-col gap-1.5 text-sm col-span-2">
+            <span className="text-zinc-500">Phone (optional)</span>
+            <input
+              type="tel"
+              placeholder="+1…"
+              className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-zinc-100 outline-none ring-cyan-500/80 focus:ring-2"
+              value={wPhone}
+              onChange={(e) => setWPhone(e.target.value)}
+            />
+          </label>
+          <label className="flex flex-col gap-1.5 text-sm col-span-1">
+            <span className="text-zinc-500">Party</span>
+            <input
+              type="number"
+              min={1}
+              max={50}
+              className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-zinc-100 outline-none ring-cyan-500/80 focus:ring-2"
+              value={wParty}
+              onChange={(e) => setWParty(Number(e.target.value))}
+            />
+          </label>
+          <div className="flex items-end col-span-1">
+            <button
+              type="submit"
+              disabled={walkInM.isPending}
+              className="w-full rounded-lg bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-cyan-900/30 hover:bg-cyan-500 disabled:opacity-50"
+            >
+              {walkInM.isPending ? "Adding…" : "Add to queue"}
+            </button>
+          </div>
+        </form>
+        <button
+          type="button"
+          onClick={() => demoGuestsM.mutate()}
+          disabled={demoGuestsM.isPending}
+          className="mt-4 rounded-lg border border-dashed border-zinc-700 px-3 py-2 text-xs font-medium text-zinc-400 hover:border-cyan-600 hover:text-cyan-300 disabled:opacity-50"
+        >
+          {demoGuestsM.isPending ? "Adding…" : "＋ Fill with 3 demo guests"}
+        </button>
+      </section>
+
+      <section className={`rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 sm:p-6 ${vis("qr")}`}>
+        <h3 className="text-base font-semibold text-white">
+          Guest QR
+        </h3>
+        <div className="mt-4 border-t border-zinc-800/80 pt-6">
+          <StaffVenueQr restaurantId={restaurantId} />
+        </div>
+      </section>
+        </div>
       </div>
+
+      <nav
+        aria-label="Dashboard sections"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-800 bg-zinc-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+      >
+        <div className="mx-auto grid max-w-xl grid-cols-4">
+          {(
+            [
+              ["queue", "Queue", waiting],
+              ["add", "Add", null],
+              ["qr", "QR", null],
+              ["log", "Log", null],
+            ] as const
+          ).map(([key, label, count]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setTab(key)}
+              aria-current={tab === key}
+              className={`relative flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-xs font-medium transition ${
+                tab === key ? "text-cyan-300" : "text-zinc-500"
+              }`}
+            >
+              <span className="text-base leading-none">
+                {key === "queue" ? "☰" : key === "add" ? "＋" : key === "qr" ? "▦" : "≡"}
+              </span>
+              {label}
+              {count ? (
+                <span className="absolute right-[22%] top-1.5 rounded-full bg-cyan-500 px-1.5 text-[10px] font-semibold text-zinc-950">
+                  {count}
+                </span>
+              ) : null}
+            </button>
+          ))}
+        </div>
+      </nav>
+
+      <VenueSettings
+        restaurant={restaurant}
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        onSaved={(r) => {
+          setRestaurant(r);
+          qc.invalidateQueries({ queryKey: queueKey });
+        }}
+      />
     </div>
   );
 }
