@@ -6,16 +6,19 @@ from sqlalchemy.orm import Session
 from core.auth import StaffUser
 from core.limiter import limiter
 from db.session import get_db
+from models.dining_table import DiningTable
 from schemas.visit import (
     AuditLogOut,
     HostMetricsOut,
     QueueEntry,
+    TableOut,
+    TableStatusIn,
     VisitOut,
     WalkInRequest,
 )
 from models.restaurant import Restaurant
 from models.visit import Visit
-from services import queue_service
+from services import queue_service, table_service
 
 router = APIRouter(prefix="/api", tags=["host"])
 
@@ -84,6 +87,10 @@ def seat_visit(
     visit = queue_service.seat_visit(db, visit_id)
     if visit is None:
         raise HTTPException(status_code=404, detail="Visit not found or not waiting")
+    tables = table_service.ensure_tables(db, visit.restaurant)
+    table = table_service.best_fit_free_table(tables, visit.party_size)
+    if table is not None:
+        table_service.occupy(table, visit.id)
     queue_service.log_staff_action(
         db,
         restaurant_id=visit.restaurant_id,
@@ -172,3 +179,34 @@ def notify_ready(
     )
     db.commit()
     return visit
+
+
+@router.get("/tables/{restaurant_id}", response_model=list[TableOut])
+def get_tables(
+    restaurant_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    user_id: str = StaffUser,
+):
+    r = _owned_restaurant(db, restaurant_id, user_id)
+    tables = table_service.ensure_tables(db, r)
+    db.commit()
+    return tables
+
+
+@router.post("/tables/{table_id}/status", response_model=TableOut)
+def set_table_status(
+    table_id: uuid.UUID,
+    body: TableStatusIn,
+    db: Session = Depends(get_db),
+    user_id: str = StaffUser,
+):
+    t = db.get(DiningTable, table_id)
+    if t is None:
+        raise HTTPException(status_code=404, detail="Table not found")
+    _owned_restaurant(db, t.restaurant_id, user_id)
+    if body.status == table_service.FREE:
+        table_service.free(t)
+    else:
+        table_service.occupy(t, None)
+    db.commit()
+    return t

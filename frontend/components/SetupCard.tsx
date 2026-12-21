@@ -16,6 +16,7 @@ export function SetupCard() {
   const [location, setLocation] = useState("Downtown");
   const [avg, setAvg] = useState(45);
   const [tables, setTables] = useState(8);
+  const [seats, setSeats] = useState(4);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [id, setId] = useState<string | null>(null);
@@ -51,6 +52,7 @@ export function SetupCard() {
         location: location || undefined,
         avg_table_time: avg,
         table_count: tables,
+        seats_per_table: seats,
       });
       const newId = String(r.id);
       setId(newId);
@@ -166,6 +168,18 @@ export function SetupCard() {
               className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-zinc-100 outline-none ring-cyan-500 focus:ring-2"
               value={tables}
               onChange={(e) => setTables(Number(e.target.value))}
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="text-zinc-400">Chairs per table</span>
+            <input
+              type="number"
+              min={1}
+              max={20}
+              required
+              className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-zinc-100 outline-none ring-cyan-500 focus:ring-2"
+              value={seats}
+              onChange={(e) => setSeats(Number(e.target.value))}
             />
           </label>
           {error ? (

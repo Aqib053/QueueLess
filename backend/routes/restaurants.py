@@ -8,6 +8,7 @@ from core.auth import StaffUser
 from core.limiter import limiter
 from db.session import get_db
 from models.restaurant import Restaurant
+from services import table_service
 from schemas.restaurant import RestaurantCreate, RestaurantOut
 
 router = APIRouter(prefix="/api", tags=["restaurants"])
@@ -26,9 +27,12 @@ def create_restaurant(
         location=body.location,
         avg_table_time=body.avg_table_time,
         table_count=body.table_count,
+        seats_per_table=body.seats_per_table,
         owner_id=user_id,
     )
     db.add(r)
+    db.flush()
+    table_service.ensure_tables(db, r)
     db.commit()
     db.refresh(r)
     return r

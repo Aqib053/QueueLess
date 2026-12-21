@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useUser } from "@clerk/nextjs";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { FloorPlan } from "@/components/FloorPlan";
 import { StaffVenueQr } from "@/components/StaffVenueQr";
 import {
   addWalkIn,
@@ -441,6 +442,7 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="space-y-6">
+          <FloorPlan restaurantId={restaurantId} />
       <section className="overflow-hidden rounded-2xl border border-zinc-800/90 bg-zinc-900/60 shadow-lg shadow-black/20">
         <div className="border-b border-zinc-800/80 px-6 py-4">
           <h3 className="font-display text-sm font-semibold uppercase tracking-wide text-zinc-400">

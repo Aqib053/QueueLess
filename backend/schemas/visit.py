@@ -67,3 +67,17 @@ class AuditLogOut(BaseModel):
     created_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class TableOut(BaseModel):
+    id: uuid.UUID
+    number: int
+    seats: int
+    status: str
+    visit_id: uuid.UUID | None = None
+
+    model_config = {"from_attributes": True}
+
+
+class TableStatusIn(BaseModel):
+    status: str = Field(..., pattern="^(free|occupied)$")
