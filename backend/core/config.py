@@ -32,10 +32,11 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     public_api_base_url: str = "http://localhost:8000"
 
-    # Meta WhatsApp Cloud API — https://developers.facebook.com/docs/whatsapp/cloud-api
-    whatsapp_access_token: str = ""
-    whatsapp_phone_number_id: str = ""
-    whatsapp_api_version: str = "v21.0"
+    # Telegram bot — create one with @BotFather.
+    telegram_bot_token: str = ""
+    telegram_bot_username: str = ""
+    # Random string; Telegram echoes it in X-Telegram-Bot-Api-Secret-Token on webhooks.
+    telegram_webhook_secret: str = ""
 
     table_ready_grace_minutes: int = 10
     reminder_before_expiry_minutes: int = 2

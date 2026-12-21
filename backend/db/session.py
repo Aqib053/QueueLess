@@ -5,12 +5,13 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from core.config import settings
 
-engine = create_engine(
-    settings.database_url,
-    pool_pre_ping=True,
-    pool_size=5,
-    max_overflow=10,
-)
+_url = settings.database_url
+if _url.startswith("sqlite"):
+    engine = create_engine(_url, connect_args={"check_same_thread": False})
+else:
+    # Serverless (Vercel): every invocation may be a fresh process, so keep the
+    # pool tiny and let the managed Postgres (Neon pooler) do the real pooling.
+    engine = create_engine(_url, pool_pre_ping=True, pool_size=1, max_overflow=2)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 

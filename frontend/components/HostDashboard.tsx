@@ -196,7 +196,7 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
       invalidate();
       toast.success("Table ready", {
         description:
-          "Guests who left a WhatsApp number get a message from the server (when Cloud API keys are set).",
+          "Guests who linked Telegram get an instant message.",
       });
       void qc.invalidateQueries({ queryKey: auditKey });
     },
@@ -374,8 +374,8 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
         </div>
         <p className="mt-4 text-xs leading-relaxed text-zinc-500">
           Queue refreshes every ~2.5s. Use{" "}
-          <strong className="text-zinc-400">Table ready</strong> to ping WhatsApp
-          (if the guest left a number and Meta API is configured).{" "}
+          <strong className="text-zinc-400">Table ready</strong> to ping the guest on Telegram
+          (when the guest has linked Telegram).{" "}
           <strong className="text-zinc-400">Seat</strong> when they sit;{" "}
           <strong className="text-zinc-400">No-show</strong> if they do not arrive.
         </p>
@@ -442,7 +442,7 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
             />
           </label>
           <label className="flex flex-col gap-1.5 text-sm sm:col-span-4">
-            <span className="text-zinc-500">WhatsApp (optional)</span>
+            <span className="text-zinc-500">Phone (optional)</span>
             <input
               type="tel"
               placeholder="+1…"
@@ -614,9 +614,16 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
                       <p className="mt-1 text-sm text-zinc-500">
                         Party of {row.visit.party_size} · ~{row.eta_minutes}{" "}
                         min ETA
-                        {row.visit.phone
-                          ? ` · ${row.visit.phone}`
-                          : " · no WhatsApp on file"}
+                        {row.visit.phone ? ` · ${row.visit.phone}` : ""}
+                        {row.visit.telegram_linked ? (
+                          <span className="ml-2 rounded-full border border-sky-700/60 bg-sky-950/50 px-2 py-0.5 text-xs text-sky-300">
+                            Telegram ✓
+                          </span>
+                        ) : (
+                          <span className="ml-2 text-xs text-zinc-600">
+                            no Telegram
+                          </span>
+                        )}
                       </p>
                     </div>
                   </div>

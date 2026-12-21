@@ -28,6 +28,7 @@ class VisitOut(BaseModel):
     join_time: datetime
     seat_time: datetime | None
     table_ready_at: datetime | None
+    telegram_linked: bool = False
 
     model_config = {"from_attributes": True}
 
@@ -38,6 +39,8 @@ class VisitStatusOut(BaseModel):
     people_ahead: int
     eta_minutes: int
     table_ready_expires_at: datetime | None
+    restaurant_name: str | None = None
+    telegram_link: str | None = None
 
 
 class QueueEntry(BaseModel):

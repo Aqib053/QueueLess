@@ -8,7 +8,7 @@ import { StaffNavExtras } from "@/components/StaffNavExtras";
 export const metadata: Metadata = {
   title: "Staff — QueueLess",
   description:
-    "Staff-only: venue QR, live waitlist, table ready & WhatsApp notifications",
+    "Staff-only: venue QR, live waitlist, table ready & Telegram alerts",
 };
 
 export default function HostLayout({

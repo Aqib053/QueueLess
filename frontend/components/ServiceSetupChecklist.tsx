@@ -7,7 +7,7 @@ const STORAGE_KEY = "queueless_service_setup_checklist_v1";
 const checklistItems = [
   { id: "printed_qr", label: "QR code printed or visible at host stand" },
   { id: "test_join", label: "Test join from a guest phone completed" },
-  { id: "whatsapp_ready", label: "Table-ready message test completed" },
+  { id: "telegram_ready", label: "Telegram table-ready alert test completed" },
   { id: "host_trained", label: "Host knows Seat / No-show / Table ready buttons" },
 ] as const;
 
@@ -17,7 +17,7 @@ export function ServiceSetupChecklist() {
   const [checked, setChecked] = useState<Record<ChecklistId, boolean>>({
     printed_qr: false,
     test_join: false,
-    whatsapp_ready: false,
+    telegram_ready: false,
     host_trained: false,
   });
 

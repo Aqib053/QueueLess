@@ -20,7 +20,6 @@ export function JoinForm({ restaurantId }: { restaurantId: string }) {
   const joinGuardKey = `queueless_guest_join_guard_v1:${restaurantId}`;
   const [restaurantName, setRestaurantName] = useState<string | null>(null);
   const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
   const [partySize, setPartySize] = useState(2);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -113,7 +112,6 @@ export function JoinForm({ restaurantId }: { restaurantId: string }) {
       const visit = await joinQueue({
         restaurant_id: restaurantId,
         name,
-        phone: phone.trim() || undefined,
         party_size: partySize,
       });
       try {
@@ -178,22 +176,6 @@ export function JoinForm({ restaurantId }: { restaurantId: string }) {
             onChange={(e) => setName(e.target.value)}
             autoComplete="name"
           />
-        </label>
-        <label className="flex flex-col gap-1.5 text-base">
-          <span className="text-zinc-300">WhatsApp number (optional)</span>
-          <input
-            type="tel"
-            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-base text-zinc-100 outline-none ring-cyan-600 focus:ring-2"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            autoComplete="tel"
-            placeholder="+91XXXXXXXXXX"
-          />
-          <span className="text-sm leading-relaxed text-zinc-400">
-            If the restaurant has messaging enabled, we&apos;ll WhatsApp you when
-            your table is ready — including when your phone is locked (you still
-            need signal). No spam beyond this visit.
-          </span>
         </label>
         <label className="flex flex-col gap-1.5 text-base">
           <span className="text-zinc-300">Party size</span>

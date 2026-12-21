@@ -46,6 +46,8 @@ def get_status(
         people_ahead=payload["people_ahead"],
         eta_minutes=payload["eta_minutes"],
         table_ready_expires_at=payload["table_ready_expires_at"],
+        restaurant_name=payload["restaurant_name"],
+        telegram_link=payload["telegram_link"],
     )
 
 

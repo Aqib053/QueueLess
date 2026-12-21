@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     default: "QueueLess",
     template: "%s · QueueLess",
   },
-  description: "QR-based restaurant queue with live ETA and WhatsApp",
+  description: "QR-based restaurant queue with live ETA and Telegram alerts",
 };
 
 export default function RootLayout({
