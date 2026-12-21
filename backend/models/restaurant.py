@@ -21,6 +21,7 @@ class Restaurant(Base):
     location: Mapped[str | None] = mapped_column(String(512), nullable=True)
     avg_table_time: Mapped[int] = mapped_column(Integer, nullable=False, default=45)
     table_count: Mapped[int] = mapped_column(Integer, nullable=False, default=10)
+    owner_id: Mapped[str | None] = mapped_column(String(255), nullable=True, index=True)
 
     visits: Mapped[list["Visit"]] = relationship(
         "Visit", back_populates="restaurant", cascade="all, delete-orphan"

@@ -39,17 +39,27 @@ export function getApiBase(): string {
   return fromEnv || "http://127.0.0.1:8000";
 }
 
+type TokenGetter = () => Promise<string | null>;
+let tokenGetter: TokenGetter | null = null;
+
+/** Registered once by <AuthTokenBridge/>; staff API calls then send the Clerk session token. */
+export function setAuthTokenGetter(fn: TokenGetter | null) {
+  tokenGetter = fn;
+}
+
 async function apiFetch<T>(
   path: string,
   init?: RequestInit
 ): Promise<T> {
   const base = getApiBase();
+  const token = tokenGetter ? await tokenGetter().catch(() => null) : null;
   let res: Response;
   try {
     res = await fetch(`${base}${path}`, {
       ...init,
       headers: {
         "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(init?.headers || {}),
       },
     });
@@ -141,9 +151,9 @@ export type AuditLogEntry = {
   created_at: string;
 };
 
-function staffActorHeaders(actor?: string): HeadersInit {
-  if (!actor?.trim()) return {};
-  return { "X-Staff-Actor": actor.trim() };
+// The server derives the audit actor from the verified token; the arg is kept for call-site compat.
+function staffActorHeaders(_actor?: string): HeadersInit {
+  return {};
 }
 
 export function createRestaurant(body: {
@@ -156,6 +166,10 @@ export function createRestaurant(body: {
     method: "POST",
     body: JSON.stringify(body),
   });
+}
+
+export function getMyRestaurants() {
+  return apiFetch<Restaurant[]>("/api/my-restaurants");
 }
 
 export function getRestaurant(id: string) {

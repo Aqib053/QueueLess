@@ -12,6 +12,7 @@ logger = logging.getLogger(__name__)
 # (table, column, DDL type) — columns added after the first release.
 _ADDED_COLUMNS = [
     ("visits", "telegram_chat_id", "BIGINT"),
+    ("restaurants", "owner_id", "VARCHAR(255)"),
 ]
 
 
