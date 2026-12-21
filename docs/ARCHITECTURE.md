@@ -8,7 +8,7 @@ graph TD
   Frontend[Next.js frontend]
   Backend[FastAPI backend]
   Database[(PostgreSQL)]
-  Notification[Meta WhatsApp Cloud API]
+  Notification[Telegram Bot API]
 
   User --> Frontend
   Frontend --> Backend
@@ -37,7 +37,10 @@ graph TD
 - **`schemas/`** — Pydantic request/response models.
 - **`services/queue_service.py`** — FIFO ordering, ETA assembly, seat/cancel/no-show, table-ready timestamp, grace-period expiry sweep, reminder notification hook.
 - **`services/eta.py`** — Rule-based ETA from PRD: \((\text{people ahead} \times \text{avg\_table\_time}) / \text{table\_count}\).
-- **`services/notification.py`** — Optional **Meta WhatsApp Cloud API** (`graph.facebook.com`); retries; logs when `WHATSAPP_ACCESS_TOKEN` / `WHATSAPP_PHONE_NUMBER_ID` are missing.
+- **`services/notification.py`** — Telegram Bot API client (5 s timeout, no retries, never raises); logs when no token is set.
+- **`routes/telegram.py`** — webhook (secret-token checked) that links a Telegram chat to a visit from `/start <visit_id>`.
+- **`core/auth.py`** — verifies Clerk JWTs (RS256/JWKS); `require_staff` guards host routes, which are scoped to `Restaurant.owner_id`.
+- **`db/migrate.py`** — idempotent `create_all` + `ADD COLUMN` sync (no Alembic yet).
 
 ## Data model
 
@@ -50,25 +53,26 @@ graph TD
 
 - **Route groups**: `(guest)` — light UI for **`/join`**, **`/status`** (QR / phone flow); `(host)` — dark staff UI for **`/`** (venue setup + QR) and **`/host/[id]`** (queue).
 - **QR**: encodes `NEXT_PUBLIC_CUSTOMER_URL` + `/join/{id}` when set, else current origin.
-- **Staff alerts**: toasts (+ optional browser notifications) when queue length increases; guest WhatsApp remains server-driven.
+- **Staff alerts**: toasts (+ optional browser notifications) when queue length increases; guest Telegram alerts are server-driven.
 - **TanStack Query** polls status and queue.
 - **API base** from `NEXT_PUBLIC_API_URL`.
 
 ## Notifications and business rules
 
-1. On **join** (if phone present): confirmation **WhatsApp** with rough position and ETA (when Cloud API is configured).
-2. On **notify-ready**: set `table_ready_at`, WhatsApp “table is ready”, start **10-minute** grace (configurable).
-3. Before expiry: optional **reminder** WhatsApp once (`reminder_sent_at`).
-4. If grace elapses while still `waiting`: status → `expired` (checked on read paths and host queue fetch).
+1. Guest taps **Get Telegram alerts** on the status page → bot `/start <visit_id>` → chat linked, confirmation with position/ETA.
+2. On **notify-ready**: set `table_ready_at`, Telegram "table is ready", start **10-minute** grace (configurable).
+3. Before expiry: one **reminder** (`reminder_sent_at`).
+4. If grace elapses while still `waiting`: status → `expired` (swept on read paths and host queue fetch).
 
-## Security notes (MVP)
+## Security notes
 
-- Input validation via Pydantic; rate limiting on sensitive `POST` routes.
-- No host authentication in MVP (restaurant ID is the “secret link”); production should add staff login and scoped tokens.
+- Staff routes require a Clerk session token and are owner-scoped (other owners' ids return 404). Audit `actor` is the verified user id.
+- Guest routes are anonymous; visit/venue UUIDs are unguessable but not secret-grade. Rate limits are per serverless instance (soft).
+- Telegram webhook rejects requests without the shared secret header.
+- Known gaps: no Alembic migrations, no multi-staff roles per venue.
 
 ## Deployment topology
 
-- Browser → **Vercel** (static/SSR frontend).
-- Frontend → **Railway / Render** (FastAPI).
-- FastAPI → **Neon / Supabase** (PostgreSQL).
-- FastAPI → **Meta WhatsApp Cloud API** (optional).
+- Browser → **Vercel** frontend project (Next.js).
+- Frontend → **Vercel** backend project (FastAPI as a Python function).
+- Backend → **Neon** PostgreSQL; Backend ↔ **Telegram** Bot API (webhook in, sendMessage out).

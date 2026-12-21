@@ -19,12 +19,12 @@ flowchart LR
     Routes["REST Routes<br/>customer / host / restaurants"]
     QueueService["Queue Service<br/>FIFO + business actions"]
     ETA["ETA Service<br/>Rule-based calculation"]
-    Notify["Notification Service<br/>WhatsApp integration"]
+    Notify["Notification Service<br/>Telegram integration"]
     Limiter["slowapi Rate Limiter"]
   end
 
   DB[(PostgreSQL)]
-  WA[Meta WhatsApp Cloud API<br/>(optional)]
+  WA[Telegram Bot API<br/>(optional)]
 
   Guest --> GuestUI
   Host --> HostUI
@@ -51,14 +51,14 @@ sequenceDiagram
   participant F as Next.js Frontend
   participant B as FastAPI Backend
   participant D as PostgreSQL
-  participant W as WhatsApp Cloud API
+  participant W as Telegram Bot API
 
   G->>F: Scan QR and open /join/{restaurantId}
   F->>B: POST /api/join
   B->>D: Insert visit (status=waiting)
   B->>B: Compute ETA (people ahead, avg_table_time, table_count)
   B-->>F: visitId + initial ETA
-  opt WhatsApp configured
+  opt Telegram configured
     B->>W: Send join confirmation
   end
 
@@ -96,12 +96,12 @@ sequenceDiagram
 | HTTP client (integrations) | httpx `0.28.1` |
 | API rate limiting | slowapi `0.1.9` |
 | Primary database | PostgreSQL |
-| External messaging | Meta WhatsApp Cloud API (optional) |
-| Deployment target (documented) | Frontend on Vercel; backend on Railway/Render; DB on Neon/Supabase |
+| External messaging | Telegram Bot API (optional) |
+| Deployment target (documented) | Frontend on Vercel; backend on Vercel (Python function); DB on Neon |
 
 ## Key architecture notes
 
 - The frontend is split by route groups for guest and host experiences.
 - The backend keeps queue and ETA logic server-side, which prevents client-side tampering.
-- WhatsApp messaging is optional and degrades gracefully to logging when credentials are absent.
+- Telegram messaging is optional and degrades gracefully to logging when credentials are absent.
 - Queue status is designed for near real-time UX through client polling and server recomputation.

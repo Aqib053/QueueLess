@@ -1,141 +1,76 @@
 # QueueLess
 
-QueueLess is a **QR-based digital waitlist** for restaurants: guests scan a code, join the line with minimal friction, see a **live ETA** (rule-based in MVP), and optionally receive **WhatsApp** notifications when their table is ready. Hosts manage the queue from a simple dashboard.
+QR-based digital waitlist for restaurants. Guests scan a code, join the line in seconds, see a **live position + ETA**, and get a **Telegram alert** the moment their table is ready. Staff run the queue from a dark, real-time dashboard.
 
-## Features (MVP)
+## Flow
 
-- **Guest (separate light UI)**: scan **QR** → `/join/{restaurantId}` → details → `/status/{visitId}` with live ETA; WhatsApp from the API when configured.
-- **Staff (separate dark UI)**: `/` creates a venue and shows a **printable QR**; `/host/{restaurantId}` — live queue, toasts/desktop alerts when the queue grows, walk-ins, **Table ready**, **Seat**, **No-show**.
-- **ETA**: \(\text{ETA} \approx \lceil (\text{people ahead} \times \text{avg\_table\_time}) / \text{table\_count} \rceil\) minutes, recomputed on join, seat, cancel, no-show, and expiry sweeps.
-- **Notifications**: **Meta WhatsApp Cloud API is optional.** Set `WHATSAPP_ACCESS_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID` to send guest messages; otherwise they are logged only.
-- **Setup**: staff home `/` (or `POST /api/restaurants`) — then share QR or links.
+1. **Staff** sign in (Clerk) → `/setup` → create a venue → print the QR.
+2. **Guest** scans the QR → `/join/{venueId}` → name + party size → `/status/{visitId}`.
+3. Guest taps **Get Telegram alerts** (deep link `t.me/<bot>?start=<visitId>`); the bot links their chat to the visit.
+4. **Staff** `/host/{venueId}`: **Table ready** (Telegram ping + 10‑min hold timer), **Seat**, **No-show** (5 s undo), walk-ins, metrics, audit log, CSV export.
 
-## Tech stack
+ETA ≈ ⌈(people ahead × avg table time) ÷ table count⌉ minutes, recomputed on every change.
 
-| Layer            | Choice                                      |
-|-----------------|---------------------------------------------|
-| API             | Python 3.12+, FastAPI, SQLAlchemy 2, slowapi |
-| Database        | PostgreSQL (Neon, Supabase, or local)        |
-| Frontend        | Next.js (App Router), Tailwind CSS, TanStack Query |
-| Messaging       | Meta WhatsApp Cloud API (optional)           |
+## Stack
 
-**Note:** Use **Python 3.12 or 3.13** for the backend. Python 3.14 may lack wheels for some pinned dependencies.
+| Layer | Choice |
+|---|---|
+| API | Python 3.12, FastAPI, SQLAlchemy 2, slowapi, PyJWT |
+| DB | PostgreSQL (Neon) |
+| Frontend | Next.js 16 (App Router), Tailwind, TanStack Query, Clerk, sonner |
+| Alerts | Telegram Bot API (webhook) |
+| Hosting | Vercel (two projects: `backend/`, `frontend/`) |
 
-## Repository layout
+## Repo layout
 
 ```
-QueueLess/
-├── backend/          # FastAPI app (run from this directory)
-├── frontend/         # Next.js app
-├── docs/
-│   └── ARCHITECTURE.md
-└── README.md
+backend/    FastAPI app (api/index.py = Vercel entrypoint), tests/
+frontend/   Next.js app
+docs/       ARCHITECTURE.md, DEPLOY.md, DEMO.md
 ```
 
-## Prerequisites
+## Local development
 
-- Node.js 20+ and npm
-- Python 3.12+ (recommended: 3.12)
-- A PostgreSQL database (connection string ready)
+**Backend** (Python 3.12):
+```bash
+cd backend
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+cp .env.example .env        # set DATABASE_URL; AUTH_DISABLED=true for quick local runs
+uvicorn main:app --reload --port 8000
+pytest -q                   # tests use SQLite, no Postgres needed
+```
 
-## Backend setup
+**Frontend**:
+```bash
+cd frontend
+cp .env.example .env.local  # add Clerk keys
+npm install && npm run dev  # http://localhost:3000
+```
+`/api/*` is proxied to `http://127.0.0.1:8000` in dev (override with `QUEUELESS_API_REWRITE`). For phone testing on Wi‑Fi use your LAN IP and add that origin to `CORS_ORIGINS`.
 
-1. Create a database and copy `backend/.env.example` to `backend/.env`.
-2. Set `DATABASE_URL` using the **psycopg3** driver, for example:
+**Telegram locally**: Telegram needs a public HTTPS webhook — use the deployed backend, or tunnel (`cloudflared`/`ngrok`) and run `python scripts/set_telegram_webhook.py <public-url>`.
 
-   `postgresql+psycopg://USER:PASSWORD@HOST:5432/DBNAME`
+## Environment
 
-3. Create a virtual environment and install dependencies:
+Backend (`backend/.env`): `DATABASE_URL`, `CORS_ORIGINS`, `CLERK_JWKS_URL`, `CLERK_ISSUER`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`, `APP_TIMEZONE` (default `Asia/Kolkata`), `TABLE_READY_GRACE_MINUTES` (10), `REMINDER_BEFORE_EXPIRY_MINUTES` (2), `AUTH_DISABLED` (**dev only**).
 
-   ```bash
-   cd backend
-   python3.12 -m venv .venv
-   source .venv/bin/activate   # Windows: .venv\Scripts\activate
-   pip install -r requirements.txt
-   ```
+Frontend (`frontend/.env.local`): `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_CUSTOMER_URL`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, optional `NEXT_PUBLIC_DEMO_RESTAURANT_ID`.
 
-4. Run the API:
+## API
 
-   ```bash
-   uvicorn main:app --reload --host 0.0.0.0 --port 8000
-   ```
+Guest (anonymous): `POST /api/join`, `GET /api/status/{visit}`, `POST /api/cancel/{visit}`, `GET /api/restaurants/{id}`.
+Telegram: `POST /api/telegram/webhook` (secret-token header).
+Staff (Clerk bearer token, owner-scoped): `POST /api/restaurants`, `GET /api/my-restaurants`, `GET /api/queue/{venue}`, `GET /api/metrics/{venue}`, `GET /api/audit/{venue}`, `POST /api/seat|no-show|notify-ready/{visit}`, `POST /api/add-walkin`.
 
-   Tables are created automatically on startup (`Base.metadata.create_all`).
+Interactive docs at `/docs`.
 
-5. Optional WhatsApp: create a [WhatsApp Business app and Cloud API sender](https://developers.facebook.com/docs/whatsapp/cloud-api/get-started), then set `WHATSAPP_ACCESS_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID` in `backend/.env`. Guests should use **E.164** numbers registered on WhatsApp.
+## Deploy & demo
 
-## Frontend setup
+- [docs/DEPLOY.md](docs/DEPLOY.md) — Vercel setup (backend + frontend), Telegram webhook.
+- [docs/DEMO.md](docs/DEMO.md) — 3‑minute demo script.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — design notes.
 
-1. Copy `frontend/.env.example` to `frontend/.env.local` and set:
+## Workflow
 
-   `NEXT_PUBLIC_API_URL=http://localhost:8000`
-
-   For **real phone testing on Wi‑Fi**, use your computer’s LAN IP (see `next dev` → Network), not `localhost`, in both `NEXT_PUBLIC_CUSTOMER_URL` and `NEXT_PUBLIC_API_URL`, and add that frontend origin to **`CORS_ORIGINS`** in `backend/.env`. The staff home page also shows an **“Apply to QR”** helper when you use `localhost`.
-
-2. Install and run:
-
-   ```bash
-   cd frontend
-   npm install
-   npm run dev
-   ```
-
-   Open [http://localhost:3000](http://localhost:3000), create a restaurant, then use the generated **guest** and **host** links.
-
-## Environment variables
-
-### Backend (`backend/.env`)
-
-| Variable | Description |
-|----------|-------------|
-| `DATABASE_URL` | PostgreSQL URL with `postgresql+psycopg://...` |
-| `CORS_ORIGINS` | Comma-separated origins (e.g. `http://localhost:3000`) |
-| `PUBLIC_API_BASE_URL` | Optional; public API base for future link generation |
-| `WHATSAPP_ACCESS_TOKEN` | Optional; permanent or long-lived Graph API token for the WhatsApp app |
-| `WHATSAPP_PHONE_NUMBER_ID` | Optional; **Phone number ID** from Meta (WhatsApp → API setup) |
-| `WHATSAPP_API_VERSION` | Optional; Graph version segment, default `v21.0` |
-| `TABLE_READY_GRACE_MINUTES` | Default `10` |
-| `REMINDER_BEFORE_EXPIRY_MINUTES` | Default `2` |
-
-### Frontend (`frontend/.env.local`)
-
-| Variable | Description |
-|----------|-------------|
-| `NEXT_PUBLIC_API_URL` | Base URL of the FastAPI server |
-| `NEXT_PUBLIC_CUSTOMER_URL` | Optional; guest-site origin for QR codes (e.g. `https://wait.example.com`) |
-
-## API summary
-
-| Method | Path | Description |
-|--------|------|-------------|
-| `POST` | `/api/restaurants` | Create restaurant (MVP onboarding) |
-| `GET` | `/api/restaurants/{id}` | Restaurant details |
-| `POST` | `/api/join` | Join queue (guest) |
-| `GET` | `/api/status/{visit_id}` | Position, ETA, table-ready expiry |
-| `POST` | `/api/cancel/{visit_id}` | Leave queue while `waiting` |
-| `GET` | `/api/queue/{restaurant_id}` | Host: waiting list with ETAs |
-| `POST` | `/api/seat/{visit_id}` | Mark seated |
-| `POST` | `/api/add-walkin` | Host: add party |
-| `POST` | `/api/no-show/{visit_id}` | Mark no-show |
-| `POST` | `/api/notify-ready/{visit_id}` | “Table ready” via WhatsApp Cloud API; starts grace timer |
-
-Rate limits (slowapi): join and walk-in endpoints are limited per IP (see code).
-
-## Testing
-
-- **API**: Import the app into Postman or use `curl` against `http://localhost:8000/docs` (Swagger UI).
-- **UI**: Manual flows on `/`, `/join/...`, `/status/...`, `/host/...`.
-- **Queue simulation**: Open two browsers; join multiple parties and observe ETA changes as the host seats or cancels entries.
-
-## Deployment
-
-- **Frontend**: Vercel — set `NEXT_PUBLIC_API_URL` to the public API URL.
-- **Backend**: Railway, Render, or similar — set `DATABASE_URL`, `CORS_ORIGINS` (your Vercel domain), and WhatsApp vars if you send messages.
-- **Database**: Neon or Supabase PostgreSQL.
-
-## Live URLs
-
-- **Frontend**: [https://frontend-nu-virid-79.vercel.app](https://frontend-nu-virid-79.vercel.app)
-- **Backend API**: [https://queueless-qr-based-digital-waitlist-for.onrender.com](https://queueless-qr-based-digital-waitlist-for.onrender.com)
-
-Further diagrams and flow details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Work on a branch → PR to `main` → CI (pytest, tsc, eslint, `next build`) → squash merge.
