@@ -7,7 +7,7 @@ QR-based digital waitlist for restaurants. Guests scan a code, join the line in 
 1. **Staff** sign in (Clerk) → `/setup` → create a venue → print the QR.
 2. **Guest** scans the QR → `/join/{venueId}` → name + party size → `/status/{visitId}`.
 3. Guest taps **Get Telegram alerts** (deep link `t.me/<bot>?start=<visitId>`); the bot links their chat to the visit.
-4. **Staff** `/host/{venueId}`: **Table ready** (Telegram ping + 10‑min hold timer), **Seat**, **No-show** (5 s undo), walk-ins, metrics, audit log, CSV export.
+4. **Staff** `/host/{venueId}`: **Table ready** (Telegram ping + 10‑min hold timer), **Seat**, **No-show** (5 s undo), walk-ins, metrics, audit log, CSV export, and **Settings** (name, location, table count, average table time). On phone and iPad the dashboard switches to a bottom tab bar (Queue / Add / QR / Log).
 
 ETA ≈ ⌈(people ahead × avg table time) ÷ table count⌉ minutes, recomputed on every change.
 
@@ -16,7 +16,7 @@ ETA ≈ ⌈(people ahead × avg table time) ÷ table count⌉ minutes, recompute
 | Layer | Choice |
 |---|---|
 | API | Python 3.12, FastAPI, SQLAlchemy 2, slowapi, PyJWT |
-| DB | PostgreSQL (Neon) |
+| DB | PostgreSQL (Supabase, transaction pooler) |
 | Frontend | Next.js 16 (App Router), Tailwind, TanStack Query, Clerk, sonner |
 | Alerts | Telegram Bot API (webhook) |
 | Hosting | Vercel (two projects: `backend/`, `frontend/`) |
@@ -24,9 +24,10 @@ ETA ≈ ⌈(people ahead × avg table time) ÷ table count⌉ minutes, recompute
 ## Repo layout
 
 ```
-backend/    FastAPI app (api/index.py = Vercel entrypoint), tests/
+backend/    FastAPI app (main.py = Vercel entrypoint), tests/
 frontend/   Next.js app
 docs/       ARCHITECTURE.md, DEPLOY.md, DEMO.md
+CLAUDE.md   Notes for AI coding agents working in this repo
 ```
 
 ## Local development
@@ -59,9 +60,9 @@ Frontend (`frontend/.env.local`): `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_CUSTOMER_U
 
 ## API
 
-Guest (anonymous): `POST /api/join`, `GET /api/status/{visit}`, `POST /api/cancel/{visit}`, `GET /api/restaurants/{id}`.
+Guest (anonymous): `POST /api/join` (name, party size, optional phone), `GET /api/status/{visit}`, `POST /api/cancel/{visit}`, `GET /api/restaurants/{id}`.
 Telegram: `POST /api/telegram/webhook` (secret-token header).
-Staff (Clerk bearer token, owner-scoped): `POST /api/restaurants`, `GET /api/my-restaurants`, `GET /api/queue/{venue}`, `GET /api/metrics/{venue}`, `GET /api/audit/{venue}`, `POST /api/seat|no-show|notify-ready/{visit}`, `POST /api/add-walkin`.
+Staff (Clerk bearer token, owner-scoped): `POST /api/restaurants`, `PATCH /api/restaurants/{id}`, `GET /api/my-restaurants`, `GET /api/queue/{venue}`, `GET /api/metrics/{venue}`, `GET /api/audit/{venue}`, `POST /api/seat|no-show|notify-ready/{visit}`, `POST /api/add-walkin`.
 
 Interactive docs at `/docs`.
 
@@ -74,3 +75,4 @@ Interactive docs at `/docs`.
 ## Workflow
 
 Work on a branch → PR to `main` → CI (pytest, tsc, eslint, `next build`) → squash merge.
+Merging to `main` deploys both Vercel projects through the GitHub integration; other branches get preview URLs.

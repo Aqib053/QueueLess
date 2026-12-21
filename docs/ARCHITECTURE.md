@@ -75,4 +75,4 @@ graph TD
 
 - Browser → **Vercel** frontend project (Next.js).
 - Frontend → **Vercel** backend project (FastAPI as a Python function).
-- Backend → **Neon** PostgreSQL; Backend ↔ **Telegram** Bot API (webhook in, sendMessage out).
+- Backend → **Supabase** PostgreSQL; Backend ↔ **Telegram** Bot API (webhook in, sendMessage out).

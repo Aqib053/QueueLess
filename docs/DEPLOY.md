@@ -3,12 +3,12 @@
 Both apps live in one repo, so create **two Vercel projects** from it.
 
 ## 0. Prereqs
-- A Postgres URL — **Supabase** (Project → Connect → *Transaction pooler*, port 6543) or Neon (pooled string). Replace `[YOUR-PASSWORD]` in the string.
+- A Postgres URL — **Supabase** (Project → Connect → *Transaction pooler*, port 6543) or any Postgres with a pooled connection string. Replace `[YOUR-PASSWORD]` in the string.
 - A Clerk application (staff sign-in).
 - A Telegram bot from [@BotFather](https://t.me/BotFather) → token + username.
 
 ## 1. Backend project
-- Import repo → **Root Directory: `backend`**. Vercel auto-detects FastAPI from `main.py` (no `vercel.json` needed — a rewrite to `api/index.py` breaks routing because the function sees `/api/index` as the path).
+- Import repo → **Root Directory: `backend`**. Pushes to `main` then deploy automatically. Vercel auto-detects FastAPI from `main.py` (no `vercel.json` needed — a rewrite to `api/index.py` breaks routing because the function sees `/api/index` as the path).
 - Environment variables:
 
 | Name | Value |
@@ -32,7 +32,7 @@ TELEGRAM_BOT_TOKEN=... TELEGRAM_WEBHOOK_SECRET=... \
 ```
 
 ## 3. Frontend project
-- Import repo → **Root Directory: `frontend`** → Next.js.
+- Import repo → **Root Directory: `frontend`** → Next.js. Pushes to `main` deploy automatically; other branches get preview URLs (add them to `CORS_ORIGINS` and set the env vars for Preview too).
 - Environment variables: `NEXT_PUBLIC_API_URL` (backend URL), `NEXT_PUBLIC_CUSTOMER_URL` (this project's URL),
   `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`.
 - In Clerk, add the frontend domain to allowed origins/redirects.
