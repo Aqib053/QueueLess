@@ -85,10 +85,6 @@ body {
 
 @layer utilities {
   .animate-oneliner {
-    animation: none;
-  }
-
-  .animate-oneliner-legacy {
     animation: onelinerGlow 2.6s ease-in-out infinite;
   }
 

@@ -43,7 +43,7 @@ export default function StaffSignInPage() {
             <h2 className="text-4xl font-semibold leading-tight tracking-tight text-white">
               Welcome back.
             </h2>
-            <p className="max-w-sm text-lg text-zinc-300">
+            <p className="animate-oneliner max-w-sm text-lg text-zinc-300">
               Run the waitlist, walk-ins and table-ready alerts.
             </p>
           </div>

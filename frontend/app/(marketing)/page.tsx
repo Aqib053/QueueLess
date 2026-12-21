@@ -239,10 +239,8 @@ export default function LandingPage() {
             </div>
           </div>
           <div className="anim-hero relative [animation-delay:200ms]">
-            <div className="anim-float-slow">
-              <DashboardMock />
-            </div>
-            <div className="anim-float absolute -bottom-10 -left-2 hidden scale-[0.85] sm:block lg:-left-10">
+            <DashboardMock />
+            <div className="absolute -bottom-12 -left-6 hidden origin-bottom-left scale-[0.8] sm:block lg:-left-24">
               <PhoneMock />
             </div>
           </div>
@@ -322,9 +320,7 @@ export default function LandingPage() {
             </ul>
           </div>
           <Reveal delay={150} className="flex justify-center rounded-3xl border border-zinc-800 bg-zinc-900/40 py-14">
-            <div className="anim-float">
-              <PhoneMock />
-            </div>
+            <PhoneMock />
           </Reveal>
         </div>
       </section>
