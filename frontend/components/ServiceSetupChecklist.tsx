@@ -56,7 +56,7 @@ export function ServiceSetupChecklist() {
         </span>
       </div>
       <p className="mt-2 text-sm text-zinc-400">
-        Quick launch-readiness checks before busy service.
+        Check these before service starts.
       </p>
       <ul className="mt-4 space-y-3">
         {checklistItems.map((item) => (

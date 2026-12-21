@@ -164,9 +164,8 @@ export function StatusClient({ visitId }: { visitId: string }) {
         {waiting && q.data.telegram_link ? (
           <div className="mt-4 rounded-lg border border-sky-800/70 bg-sky-950/30 px-3 py-3">
             <p className="text-sm text-sky-100">
-              <strong>Don&apos;t stare at this page.</strong> Get a Telegram
-              message the moment your table at{" "}
-              {q.data.restaurant_name ?? "the restaurant"} is ready — works with
+              Get a Telegram message when your table at{" "}
+              {q.data.restaurant_name ?? "the restaurant"} is ready, even with
               your phone locked.
             </p>
             <a

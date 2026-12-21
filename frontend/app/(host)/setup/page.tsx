@@ -12,7 +12,7 @@ export default function StaffHomePage() {
           Create your venue, share one QR.
         </h1>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-zinc-300 sm:text-lg">
-          Staff only. Set up once, then run daily operations from dashboard.
+          Create your venue once, then run the line from the dashboard.
         </p>
       </section>
 

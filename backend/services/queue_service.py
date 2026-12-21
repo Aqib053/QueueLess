@@ -84,8 +84,9 @@ def expire_and_remind(session: Session, restaurant: Restaurant) -> None:
         ):
             notification.send_telegram(
                 v.telegram_chat_id,
-                f"⏰ Hi {v.name}, your table at <b>{restaurant.name}</b> is almost "
-                f"expiring — please arrive within a few minutes or you may lose your spot.",
+                f"⏰ Hi {v.name}, we're still holding your table at "
+                f"<b>{restaurant.name}</b>, but only for a few more minutes. "
+                f"Please come to the host stand or you may lose your spot.",
             )
             v.reminder_sent_at = now
 
@@ -216,7 +217,7 @@ def link_telegram(
         chat_id,
         f"✅ You're on the list at <b>{restaurant.name}</b>, {visit.name}.\n"
         f"Position <b>#{pos}</b> · est. wait ~{eta} min.\n"
-        f"I'll message you here the moment your table is ready.",
+        f"I'll message you here when your table is ready.",
     )
     return visit
 

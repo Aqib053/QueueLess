@@ -6,7 +6,7 @@ import { WebsiteDemoForm } from "@/components/WebsiteDemoForm";
 export const metadata: Metadata = {
   title: "QueueLess — QR waitlist for restaurants",
   description:
-    "QueueLess helps restaurants reduce waitline chaos with QR check-ins and live queue operations.",
+    "QR waitlist for restaurants. Guests join from their phone, staff run the line from one screen.",
 };
 
 const demoId = process.env.NEXT_PUBLIC_DEMO_RESTAURANT_ID?.trim();
@@ -30,7 +30,7 @@ export default function WebsitePage() {
                 QueueLess
               </p>
               <p className="text-sm text-zinc-300">
-                QR Waitlist for Faster Guest Flow
+                QR waitlist for restaurants
               </p>
             </div>
             <div className="hidden rounded-full border border-cyan-400/40 bg-cyan-400/10 px-3 py-1 text-xs font-medium text-cyan-200 sm:block">
@@ -41,15 +41,14 @@ export default function WebsitePage() {
           <div className="mt-8 grid items-end gap-8 lg:grid-cols-[1.2fr_0.8fr]">
             <div className="space-y-6">
               <p className="text-xs font-semibold uppercase tracking-[0.24em] text-cyan-200/90">
-                Restaurant Operations
+                For restaurants
               </p>
               <h1 className="font-display text-4xl font-semibold leading-tight text-white sm:text-5xl">
-                Engineered for speed. Designed for host desk clarity.
+                A waitlist guests join with a QR code and staff run from one screen.
               </h1>
               <p className="max-w-2xl text-base leading-relaxed text-zinc-300 sm:text-lg">
-                QueueLess transforms manual queue handling into a live, visual
-                flow: guests join through QR and staff manage walk-ins, table
-                ready alerts, and seating in one dashboard.
+                Guests join by scanning a QR code. Staff add walk-ins, send
+                table-ready alerts, and seat parties from one dashboard.
               </p>
               <div className="flex flex-wrap gap-3 pt-2">
                 {demoId ? (
@@ -96,9 +95,9 @@ export default function WebsitePage() {
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
             "QR guest check-in in seconds",
-            "Live queue visibility with ETA updates",
-            "Fast walk-in + seat + no-show actions",
-            "Cleaner operations during peak hours",
+            "Live queue with an ETA for every party",
+            "One-click walk-in, seat and no-show",
+            "Fewer people crowding the host stand",
           ].map((item) => (
             <div
               key={item}
@@ -112,14 +111,15 @@ export default function WebsitePage() {
         <section className="rounded-3xl border border-zinc-800/90 bg-zinc-950/70 p-6 sm:p-8">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-cyan-300/90">
-              Product Walkthrough
+              The two screens
             </p>
             <h2 className="mt-3 font-display text-3xl font-semibold leading-tight text-white sm:text-4xl">
-              Scroll through staff and guest flows in a 3D visual style.
+              One dashboard for staff, one status page for guests.
             </h2>
             <p className="mt-3 text-zinc-300">
-              QueueLess is built for two surfaces: a fast staff operations panel
-              and a clear customer status journey.
+              Staff get a live queue with walk-ins, table-ready, seat and
+              no-show buttons. Guests get a page showing their position and
+              wait time.
             </p>
           </div>
 
@@ -159,7 +159,7 @@ export default function WebsitePage() {
                     Table ready • Seat • No-show
                   </p>
                   <p className="mt-1 text-sm text-zinc-300">
-                    Faster floor coordination during peak service.
+                    Call, seat or clear a party without leaving the screen.
                   </p>
                 </div>
               </div>
@@ -175,7 +175,7 @@ export default function WebsitePage() {
                     QR Check-in
                   </p>
                   <p className="mt-2 text-lg font-semibold text-white">
-                    Join queue in under 20 seconds
+                    Join the queue from a QR code
                   </p>
                   <p className="mt-1 text-sm text-zinc-300">
                     Lightweight form, plus one-tap Telegram alerts.
@@ -189,18 +189,18 @@ export default function WebsitePage() {
                     Position and ETA updates automatically
                   </p>
                   <p className="mt-1 text-sm text-zinc-300">
-                    Guests always know when to return.
+                    Guests see when to come back.
                   </p>
                 </div>
                 <div className="sticky top-28 rounded-2xl border border-zinc-700 bg-zinc-900 p-4 shadow-[0_16px_40px_rgba(0,0,0,0.45)] [transform:perspective(1200px)_rotateX(8deg)_rotateY(8deg)]">
                   <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">
-                    Better Experience
+                    Fewer questions
                   </p>
                   <p className="mt-2 text-lg font-semibold text-white">
-                    Less confusion, smoother arrivals
+                    Guests stop asking how long it will be
                   </p>
                   <p className="mt-1 text-sm text-zinc-300">
-                    Transparent wait flow improves trust.
+                    Each guest can see their own position and ETA.
                   </p>
                 </div>
               </div>
