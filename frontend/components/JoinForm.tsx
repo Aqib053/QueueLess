@@ -20,6 +20,7 @@ export function JoinForm({ restaurantId }: { restaurantId: string }) {
   const joinGuardKey = `queueless_guest_join_guard_v1:${restaurantId}`;
   const [restaurantName, setRestaurantName] = useState<string | null>(null);
   const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
   const [partySize, setPartySize] = useState(2);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -136,6 +137,7 @@ export function JoinForm({ restaurantId }: { restaurantId: string }) {
         restaurant_id: restaurantId,
         name,
         party_size: partySize,
+        phone: phone.trim() || undefined,
       });
       try {
         const guard: JoinGuard = {
@@ -190,6 +192,21 @@ export function JoinForm({ restaurantId }: { restaurantId: string }) {
             autoComplete="name"
           />
         </label>
+        <label className="flex flex-col gap-1.5 text-base">
+          <span className="text-zinc-300">
+            Phone number <span className="text-zinc-500">(optional)</span>
+          </span>
+          <input
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="+91 98765 43210"
+            maxLength={32}
+            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-3 text-base text-zinc-100 outline-none transition placeholder:text-zinc-600 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/30"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+          />
+        </label>
         <div className="flex flex-col gap-1.5 text-base">
           <span className="text-zinc-300">Party size</span>
           <div className="flex items-center justify-between rounded-lg border border-zinc-700 bg-zinc-950 p-1.5">
@@ -218,7 +235,7 @@ export function JoinForm({ restaurantId }: { restaurantId: string }) {
           <p className="text-base text-rose-300">{error}</p>
         ) : null}
         <p className="text-xs leading-relaxed text-zinc-500">
-          We use your name only for this visit. You can leave the line from the
+          We use your name and number only for this visit. You can leave the line from the
           next screen.
         </p>
         <button
