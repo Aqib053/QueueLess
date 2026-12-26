@@ -151,11 +151,6 @@ export type AuditLogEntry = {
   created_at: string;
 };
 
-// The server derives the audit actor from the verified token; the arg is kept for call-site compat.
-function staffActorHeaders(_actor?: string): HeadersInit {
-  return {};
-}
-
 export function createRestaurant(body: {
   name: string;
   location?: string;
@@ -218,24 +213,21 @@ export function getAuditLogs(restaurantId: string) {
   return apiFetch<AuditLogEntry[]>(`/api/audit/${restaurantId}`);
 }
 
-export function seatVisit(visitId: string, actor?: string) {
+export function seatVisit(visitId: string) {
   return apiFetch<Visit>(`/api/seat/${visitId}`, {
     method: "POST",
-    headers: staffActorHeaders(actor),
   });
 }
 
-export function notifyTableReady(visitId: string, actor?: string) {
+export function notifyTableReady(visitId: string) {
   return apiFetch<Visit>(`/api/notify-ready/${visitId}`, {
     method: "POST",
-    headers: staffActorHeaders(actor),
   });
 }
 
-export function markNoShow(visitId: string, actor?: string) {
+export function markNoShow(visitId: string) {
   return apiFetch<Visit>(`/api/no-show/${visitId}`, {
     method: "POST",
-    headers: staffActorHeaders(actor),
   });
 }
 
@@ -244,10 +236,9 @@ export function addWalkIn(body: {
   name: string;
   phone?: string;
   party_size: number;
-}, actor?: string) {
+}) {
   return apiFetch<Visit>("/api/add-walkin", {
     method: "POST",
     body: JSON.stringify(body),
-    headers: staffActorHeaders(actor),
   });
 }
