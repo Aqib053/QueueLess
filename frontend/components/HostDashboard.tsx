@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useUser } from "@clerk/nextjs";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { StaffVenueQr } from "@/components/StaffVenueQr";
@@ -24,8 +23,6 @@ type QueueFilter = "all" | "ready_soon" | "large_party";
 
 export function HostDashboard({ restaurantId }: { restaurantId: string }) {
   const qc = useQueryClient();
-  const { user } = useUser();
-  const actorId = user?.id || undefined;
   const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
   const restaurantName = restaurant?.name ?? null;
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -117,10 +114,12 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
   }, [restaurantId]);
 
   useEffect(() => {
+    const timers = noShowTimers.current;
+    const pending = noShowPendingRows.current;
     return () => {
-      noShowTimers.current.forEach((timer) => window.clearTimeout(timer));
-      noShowTimers.current.clear();
-      noShowPendingRows.current.clear();
+      timers.forEach((timer) => window.clearTimeout(timer));
+      timers.clear();
+      pending.clear();
     };
   }, []);
 
@@ -176,9 +175,8 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
         name: wName,
         phone: wPhone.trim() || undefined,
         party_size: wParty,
-      }, actorId),
+      }),
     onSuccess: () => {
-      const addedName = wName;
       setWName("");
       setWPhone("");
       setWParty(2);
@@ -201,7 +199,7 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
         { name: "Ananya Iyer", party_size: 3 },
       ];
       for (const g of guests) {
-        await addWalkIn({ restaurant_id: restaurantId, ...g }, actorId);
+        await addWalkIn({ restaurant_id: restaurantId, ...g });
       }
     },
     onSuccess: () => {
@@ -217,11 +215,11 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
 
   const notifyM = useMutation({
     mutationFn: ({ id }: { id: string; guest: string }) =>
-      notifyTableReady(id, actorId),
+      notifyTableReady(id),
     onMutate: ({ id }) => {
       setActing({ visitId: id, action: "notify" });
     },
-    onSuccess: (_data, vars) => {
+    onSuccess: () => {
       invalidate();
       toast.success("Table ready", {
         description:
@@ -240,7 +238,7 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
   });
 
   const seatM = useMutation({
-    mutationFn: ({ id }: { id: string; guest: string }) => seatVisit(id, actorId),
+    mutationFn: ({ id }: { id: string; guest: string }) => seatVisit(id),
     onMutate: async ({ id }) => {
       setActing({ visitId: id, action: "seat" });
       await qc.cancelQueries({ queryKey: queueKey });
@@ -251,7 +249,7 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
       );
       return { previous };
     },
-    onSuccess: (_data, vars) => {
+    onSuccess: () => {
       toast.success("Marked seated");
       void qc.invalidateQueries({ queryKey: auditKey });
     },
@@ -269,8 +267,8 @@ export function HostDashboard({ restaurantId }: { restaurantId: string }) {
 
   const noShowM = useMutation({
     mutationFn: ({ id }: { id: string; guest: string }) =>
-      markNoShow(id, actorId),
-    onSuccess: (_data, vars) => {
+      markNoShow(id),
+    onSuccess: () => {
       toast.success("Marked no-show");
       void qc.invalidateQueries({ queryKey: auditKey });
     },
