@@ -210,6 +210,36 @@ export function StatusClient({ visitId }: { visitId: string }) {
           </span>
         </div>
 
+        {q.data.telegram_link && !readyNow ? (
+          <div className="mt-5 rounded-xl border border-sky-600/60 bg-sky-950/40 p-4 ring-1 ring-sky-500/20">
+            <p className="text-base font-semibold text-white">
+              Don&apos;t miss your table
+            </p>
+            <p className="mt-1 text-sm text-sky-100/90">
+              Get a Telegram message the moment {restaurantName} calls you, even
+              with your phone locked.
+            </p>
+            <a
+              href={q.data.telegram_link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-lg bg-sky-600 px-4 text-base font-semibold text-white shadow hover:bg-sky-500"
+            >
+              <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden>
+                <path d="M9.78 15.28 9.6 19.4c.4 0 .57-.17.78-.38l1.87-1.8 3.88 2.84c.71.39 1.22.19 1.41-.66l2.55-11.96c.23-1.06-.38-1.47-1.08-1.21L3.04 12.1c-1.03.4-1.01.97-.18 1.23l3.83 1.19 8.9-5.6c.42-.27.8-.12.49.15" />
+              </svg>
+              Get Telegram alerts
+            </a>
+            <p className="mt-3 text-center text-xs text-sky-200/70">
+              Takes 5 seconds: tap the button, press Start in Telegram, then come back here.
+            </p>
+          </div>
+        ) : visit.telegram_linked ? (
+          <p className="mt-5 rounded-xl border border-emerald-800/60 bg-emerald-950/30 px-4 py-3 text-sm text-emerald-100">
+            ✓ Telegram connected. We&apos;ll message you when your table is ready.
+          </p>
+        ) : null}
+
         {readyNow && table_ready_expires_at ? (
           <ReadyBanner expiresAt={table_ready_expires_at} />
         ) : (
@@ -232,30 +262,6 @@ export function StatusClient({ visitId }: { visitId: string }) {
         <p className="mt-3 text-center text-xs text-zinc-500">
           {q.isFetching && !q.isLoading ? "Refreshing…" : "Updates automatically"}
         </p>
-
-        {q.data.telegram_link ? (
-          <div className="mt-4 rounded-xl border border-sky-800/70 bg-sky-950/30 p-4">
-            <p className="text-sm text-sky-100">
-              Get a Telegram message when your table at {restaurantName} is
-              ready, even with your phone locked.
-            </p>
-            <a
-              href={q.data.telegram_link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-sky-600 px-4 py-3 text-base font-semibold text-white shadow hover:bg-sky-500"
-            >
-              <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden>
-                <path d="M9.78 15.28 9.6 19.4c.4 0 .57-.17.78-.38l1.87-1.8 3.88 2.84c.71.39 1.22.19 1.41-.66l2.55-11.96c.23-1.06-.38-1.47-1.08-1.21L3.04 12.1c-1.03.4-1.01.97-.18 1.23l3.83 1.19 8.9-5.6c.42-.27.8-.12.49.15" />
-              </svg>
-              Get Telegram alerts
-            </a>
-          </div>
-        ) : visit.telegram_linked ? (
-          <p className="mt-4 rounded-xl border border-sky-800/70 bg-sky-950/30 px-4 py-3 text-sm text-sky-100">
-            ✓ Telegram connected. We&apos;ll message you when your table is ready.
-          </p>
-        ) : null}
 
         {!readyNow && notifyPermission !== null && notifyPermission !== "unsupported" ? (
           <div className="mt-3 rounded-xl border border-zinc-800 bg-zinc-950/50 p-4">
